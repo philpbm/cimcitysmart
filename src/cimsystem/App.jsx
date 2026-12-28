@@ -18,6 +18,7 @@ import {
 import L from "leaflet";
 import { chargerConcessions, chargerDeliberations, envoyerDeliberation, chargerCommandesQR, envoyerCommandeQR, connexion, verifierMfa, envoyerConcession, envoyerDeclaration, majConcession, preparerMfa, confirmerMfa } from "./api.js";
 import { jsPDF } from "jspdf";
+import { T, LANGS, getLang, setLang } from "./i18n.js";
 import qrcodegen from "qrcode-generator";
 import proj4 from "proj4";
 proj4.defs("EPSG:31370","+proj=lcc +lat_1=51.16666723333333 +lat_2=49.8333339 +lat_0=90 +lon_0=4.367486666666666 +x_0=150000.013 +y_0=5400088.438 +ellps=intl +towgs84=-106.8686,52.2978,-103.7239,0.3366,-0.457,1.8422,-1.2747 +units=m +no_defs");
@@ -2592,7 +2593,7 @@ function PrintMapModal({plots,colorOf,cem,onClose}){
 }
 
 /* ---------- CONNEXION (avec 2FA) ---------- */
-function Login({commune,onLogin}){
+function Login({commune,onLogin,lang="fr",onLang}){
   const [step,setStep]=useState(1);
   const [u,setU]=useState("");const [p,setP]=useState("");const [code,setCode]=useState("");const [err,setErr]=useState("");
   const [mfaReq,setMfaReq]=useState(false);
@@ -2607,26 +2608,31 @@ function Login({commune,onLogin}){
     onLogin(u.trim());};
   return(<div className="flex h-screen w-full items-center justify-center bg-gradient-to-br from-[#CD0947] via-[#a50b39] to-[#6d0a29] p-4" style={{fontFamily:"Inter,ui-sans-serif,system-ui,sans-serif"}}>
     <div className="w-full max-w-sm rounded-2xl bg-white p-7 shadow-2xl">
+      <div className="mb-3 flex items-center justify-end gap-1">
+        {LANGS.map(l=>(
+          <button key={l.code} onClick={()=>onLang&&onLang(l.code)} className={`rounded px-2 py-0.5 text-[11px] font-medium transition ${lang===l.code?"bg-[#CD0947] text-white":"text-slate-400 hover:bg-slate-100"}`}>{l.code.toUpperCase()}</button>
+        ))}
+      </div>
       <div className="mb-5 flex flex-col items-center">
         <D2D3Logo className="h-9 w-auto"/>
         <div className="mt-2 text-[15px] font-bold tracking-wide text-slate-800">CIMSYSTEM<span className="font-light text-[#CD0947]"> V2</span></div>
-        <div className="text-[11px] text-slate-400">Gestion des cimetières · {commune}</div>
+        <div className="text-[11px] text-slate-400">{T("Gestion des cimetières",lang)} · {commune}</div>
       </div>
       {step===1?<div className="space-y-3">
-        <Field label="Adresse e-mail"><Inp value={u} onChange={e=>setU(e.target.value)} placeholder="adresse e-mail (compte gestionnaire)"/></Field>
-        <Field label="Mot de passe"><Inp type="password" value={p} onChange={e=>setP(e.target.value)} onKeyDown={e=>e.key==="Enter"&&submit()} placeholder="••••••••"/></Field>
-        {err&&<div className="rounded-md bg-red-50 px-2.5 py-1.5 text-[11.5px] text-red-700">{err}</div>}
-        <button onClick={submit} className="flex w-full items-center justify-center gap-2 rounded-md bg-[#CD0947] py-2.5 text-[13px] font-medium text-white hover:opacity-90"><LogIn size={15}/>Se connecter</button>
-        <p className="text-center text-[10.5px] text-slate-400">Connectez-vous avec le compte gestionnaire (ADMIN_EMAIL / ADMIN_PASSWORD).</p>
+        <Field label={T("Adresse e-mail",lang)}><Inp value={u} onChange={e=>setU(e.target.value)} placeholder={T("adresse e-mail (compte gestionnaire)",lang)}/></Field>
+        <Field label={T("Mot de passe",lang)}><Inp type="password" value={p} onChange={e=>setP(e.target.value)} onKeyDown={e=>e.key==="Enter"&&submit()} placeholder="••••••••"/></Field>
+        {err&&<div className="rounded-md bg-red-50 px-2.5 py-1.5 text-[11.5px] text-red-700">{T(err,lang)}</div>}
+        <button onClick={submit} className="flex w-full items-center justify-center gap-2 rounded-md bg-[#CD0947] py-2.5 text-[13px] font-medium text-white hover:opacity-90"><LogIn size={15}/>{T("Se connecter",lang)}</button>
+        <p className="text-center text-[10.5px] text-slate-400">{T("Connectez-vous avec le compte gestionnaire (ADMIN_EMAIL / ADMIN_PASSWORD).",lang)}</p>
       </div>:<div className="space-y-3">
         <div className="flex items-center gap-2 rounded-md bg-slate-50 px-3 py-2 text-[11.5px] text-slate-600"><ShieldCheck size={16} className="text-[#CD0947]"/>Authentification à deux facteurs — un code a été envoyé par e-mail / SMS.</div>
-        <Field label="Code de vérification (6 chiffres)"><Inp value={code} onChange={e=>setCode(e.target.value)} onKeyDown={e=>e.key==="Enter"&&verify()} placeholder="••••••" className="text-center tracking-[0.4em]"/></Field>
-        {err&&<div className="rounded-md bg-red-50 px-2.5 py-1.5 text-[11.5px] text-red-700">{err}</div>}
-        <button onClick={verify} className="flex w-full items-center justify-center gap-2 rounded-md bg-[#CD0947] py-2.5 text-[13px] font-medium text-white hover:opacity-90"><KeyRound size={15}/>Vérifier & entrer</button>
+        <Field label={T("Code de vérification (6 chiffres)",lang)}><Inp value={code} onChange={e=>setCode(e.target.value)} onKeyDown={e=>e.key==="Enter"&&verify()} placeholder="••••••" className="text-center tracking-[0.4em]"/></Field>
+        {err&&<div className="rounded-md bg-red-50 px-2.5 py-1.5 text-[11.5px] text-red-700">{T(err,lang)}</div>}
+        <button onClick={verify} className="flex w-full items-center justify-center gap-2 rounded-md bg-[#CD0947] py-2.5 text-[13px] font-medium text-white hover:opacity-90"><KeyRound size={15}/>{T("Vérifier & entrer",lang)}</button>
         <button onClick={()=>{setStep(1);setErr("");}} className="w-full text-center text-[11.5px] text-slate-500 hover:text-slate-800">‹ Retour</button>
         <p className="text-center text-[10.5px] text-slate-400">Code de votre application d’authentification (si 2FA activée).</p>
       </div>}
-      <div className="mt-5 border-t border-slate-100 pt-3 text-center text-[10px] text-slate-400"><Lock size={10} className="mb-0.5 mr-1 inline"/>Connexion sécurisée · D2D3.com SA</div>
+      <div className="mt-5 border-t border-slate-100 pt-3 text-center text-[10px] text-slate-400"><Lock size={10} className="mb-0.5 mr-1 inline"/>{T("Connexion sécurisée",lang)} · D2D3.com SA</div>
     </div>
   </div>);
 }
@@ -2861,6 +2867,8 @@ function OpenMapPublic({cems,cemObj,onQR}){
 export default function App(){
   const [authed,setAuthed]=useState(false);
   const [authUser,setAuthUser]=useState("");
+  const [lang,setLangState]=useState(getLang());
+  const changeLang=(l)=>{setLang(l);setLangState(l);};
   const [commune,setCommune]=useState("Gerpinnes");
   const [ins,setIns]=useState("92094");
   const [mfa,setMfa]=useState(true);
@@ -2981,7 +2989,7 @@ export default function App(){
   const dimF=useCallback(p=>{if(dimH(p))return true;if(pf2Active){const r=RECORDS[p.ref];if(!recMatches(r))return true;}return false;},[dimH,pf2]);
   const toggle=(set,setter,k)=>{const n=new Set(set);n.has(k)?n.delete(k):n.add(k);setter(n);};
 
-  if(!authed)return <Login commune={commune} onLogin={u=>{setAuthUser(u);setAuthed(true);}}/>;
+  if(!authed)return <Login commune={commune} lang={lang} onLang={changeLang} onLogin={u=>{setAuthUser(u);setAuthed(true);}}/>;
   const visibleModules=MODULES.filter(([k])=>enabled.has(k));
 
   return(<div className="flex h-screen min-h-[640px] w-full bg-slate-100 text-slate-900" style={{fontFamily:"Inter,ui-sans-serif,system-ui,sans-serif"}}>
@@ -2992,15 +3000,20 @@ export default function App(){
       <div className="flex items-center justify-center border-b border-slate-100 px-4 py-3"><D2D3Logo className="h-8 w-auto"/></div>
       <div className="flex items-center gap-2.5 border-b border-slate-100 px-4 py-2.5">
         <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#CD0947] text-[11px] font-bold text-white">PB</div>
-        <div className="leading-tight"><div className="text-[12.5px] font-medium text-slate-800">Philippe Baijot</div><div className="text-[10px] text-slate-400">Gestionnaire · {commune}</div></div>
+        <div className="leading-tight"><div className="text-[12.5px] font-medium text-slate-800">Philippe Baijot</div><div className="text-[10px] text-slate-400">{T("Gestionnaire",lang)} · {commune}</div></div>
       </div>
       <nav className="flex-1 overflow-y-auto py-1.5">
         {visibleModules.map(([k,label,icon])=>{const on=mod===k&&!openRef;return(
           <button key={k} onClick={()=>{setMod(k);setOpenRef(null);}} className={`flex w-full items-center gap-3 border-l-2 px-4 py-2 text-left text-[12.5px] ${on?"border-[#CD0947] bg-slate-100 font-medium text-slate-900":"border-transparent text-slate-600 hover:bg-slate-50"}`}>
-            <span className={on?"text-[#CD0947]":"text-slate-400"}>{icon}</span><span className="flex-1">{label}</span><ChevronDown size={14} className="text-slate-300"/>
+            <span className={on?"text-[#CD0947]":"text-slate-400"}>{icon}</span><span className="flex-1">{T(label,lang)}</span><ChevronDown size={14} className="text-slate-300"/>
           </button>);})}
       </nav>
-      <div className="border-t border-slate-100 px-4 py-2 text-[10px] text-slate-400">CIMSYSTEM V2 — maquette</div>
+      <div className="flex items-center gap-1 border-t border-slate-100 px-4 py-2">
+        {LANGS.map(l=>(
+          <button key={l.code} onClick={()=>changeLang(l.code)} title={l.label} className={`rounded px-2 py-0.5 text-[11px] font-medium transition ${lang===l.code?"bg-[#CD0947] text-white":"text-slate-500 hover:bg-slate-100"}`}>{l.code.toUpperCase()}</button>
+        ))}
+      </div>
+      <div className="border-t border-slate-100 px-4 py-2 text-[10px] text-slate-400">{T("CIMSYSTEM V2 — maquette",lang)}</div>
     </aside>
 
     <div className="flex min-w-0 flex-1 flex-col">
