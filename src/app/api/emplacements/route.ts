@@ -1,21 +1,19 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import emplacements from "@/lib/emplacements.json";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** GeoJSON des emplacements. ?cimetiere=<nom> pour restreindre à un cimetière. */
+/** GeoJSON des emplacements, servi directement depuis le fichier embarqué
+ *  (géométrie statique : la carte fonctionne toujours, sans dépendre de la base
+ *  ni d'un amorçage, et survit aux redéploiements). ?cimetiere=<nom> pour filtrer. */
 export async function GET(req: Request) {
   const cimetiere = new URL(req.url).searchParams.get("cimetiere");
-  const where = cimetiere ? { cimetiere } : {};
-  const rows = await db.emplacement.findMany({ where, take: 20000 });
-  const features = rows.map((r) => {
-    let coords: any = [];
-    try { coords = JSON.parse(r.geo); } catch {}
-    return {
-      type: "Feature",
-      properties: { e_emplacement: r.ref, cim_nom: r.cimetiere, cim_code: r.cimCode },
-      geometry: { type: "MultiPolygon", coordinates: coords },
-    };
-  });
+  const all = emplacements as any[];
+  const rows = cimetiere ? all.filter((e) => e.cimetiere === cimetiere) : all;
+  const features = rows.map((e) => ({
+    type: "Feature",
+    properties: { e_emplacement: e.ref, cim_nom: e.cimetiere, cim_code: e.cimCode || "" },
+    geometry: { type: "MultiPolygon", coordinates: e.coords },
+  }));
   return NextResponse.json({ type: "FeatureCollection", features });
 }

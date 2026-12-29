@@ -1,28 +1,65 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import gerpinnes from "@/lib/gerpinnes.json";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+/** Concessions assemblées depuis le fichier embarqué (calculé une seule fois).
+ *  Sert de repli quand la base est vide, pour que la démo marche toujours. */
+let _fileRows: any[] | null = null;
+function fileConcessions() {
+  if (_fileRows) return _fileRows;
+  const g: any = gerpinnes as any;
+  const cimById: Record<string, any> = {};
+  (g.cimetieres || []).forEach((c: any) => { cimById[c.id] = c; });
+  const persBy: Record<string, any[]> = {};
+  (g.personnes || []).forEach((p: any) => { if (!persBy[p.concessionId]) persBy[p.concessionId] = []; persBy[p.concessionId].push(p); });
+  const inhBy: Record<string, any[]> = {};
+  (g.inhumations || []).forEach((i: any) => { if (!inhBy[i.concessionId]) inhBy[i.concessionId] = []; inhBy[i.concessionId].push(i); });
+  _fileRows = (g.concessions || []).map((c: any) => ({
+    ref: c.ref, nature: c.nature, statut: c.statut, denom1: c.denom1 || "", denom2: c.denom2 || "",
+    octroi: c.octroi || "", expiration: c.expiration || "", duree: c.duree || "",
+    placesTot: c.placesTot != null ? c.placesTot : 1, placesOcc: c.placesOcc != null ? c.placesOcc : 0,
+    cimetiere: { nom: (cimById[c.cimetiereId] && cimById[c.cimetiereId].nom) || "" },
+    personnes: persBy[c.id] || [],
+    inhumations: inhBy[c.id] || [],
+    monument: null,
+  }));
+  return _fileRows;
+}
 
 /** Liste filtrable des concessions. Query : ?cimetiere=&nature=&statut=&q= */
 export async function GET(req: Request) {
   const p = new URL(req.url).searchParams;
-  const where: any = {};
-  if (p.get("cimetiere")) where.cimetiere = { nom: p.get("cimetiere") };
-  if (p.get("nature")) where.nature = p.get("nature");
-  if (p.get("statut")) where.statut = p.get("statut");
-  const q = (p.get("q") || "").trim();
-  if (q) where.OR = [
-    { ref: { contains: q, mode: "insensitive" } },
-    { denom1: { contains: q, mode: "insensitive" } },
-    { inhumations: { some: { nom: { contains: q, mode: "insensitive" } } } },
-    { personnes: { some: { nom: { contains: q, mode: "insensitive" } } } },
-  ];
-  const concessions = await db.concession.findMany({
-    where, orderBy: { ref: "asc" }, take: 10000,
-    include: { cimetiere: true, personnes: true, inhumations: true, monument: true },
-  });
-  return NextResponse.json(concessions);
+  try {
+    const where: any = {};
+    if (p.get("cimetiere")) where.cimetiere = { nom: p.get("cimetiere") };
+    if (p.get("nature")) where.nature = p.get("nature");
+    if (p.get("statut")) where.statut = p.get("statut");
+    const q = (p.get("q") || "").trim();
+    if (q) where.OR = [
+      { ref: { contains: q, mode: "insensitive" } },
+      { denom1: { contains: q, mode: "insensitive" } },
+      { inhumations: { some: { nom: { contains: q, mode: "insensitive" } } } },
+      { personnes: { some: { nom: { contains: q, mode: "insensitive" } } } },
+    ];
+    const concessions = await db.concession.findMany({
+      where, orderBy: { ref: "asc" }, take: 10000,
+      include: { cimetiere: true, personnes: true, inhumations: true, monument: true },
+    });
+    if (concessions.length > 0) return NextResponse.json(concessions);
+  } catch {
+    /* base indisponible : on tombe sur le fichier embarqué */
+  }
+  // Repli fichier embarqué (filtré comme la base).
+  let rows = fileConcessions();
+  const cim = p.get("cimetiere"); if (cim) rows = rows.filter((r) => r.cimetiere.nom === cim);
+  const nat = p.get("nature"); if (nat) rows = rows.filter((r) => r.nature === nat);
+  const st = p.get("statut"); if (st) rows = rows.filter((r) => r.statut === st);
+  const q = (p.get("q") || "").trim().toLowerCase();
+  if (q) rows = rows.filter((r) => (r.ref + " " + r.denom1).toLowerCase().includes(q));
+  return NextResponse.json(rows);
 }
 
 const personneSchema = z.object({
@@ -45,7 +82,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ erreur: parsed.error.flatten() }, { status: 400 });
   const d = parsed.data;
   const cim = await db.cimetiere.upsert({
-    where: { nom: d.cimetiere }, update: {}, create: { nom: d.cimetiere, commune: "Namur" },
+    where: { nom: d.cimetiere }, update: {}, create: { nom: d.cimetiere, commune: "Gerpinnes" },
   });
   const rec = await db.concession.create({
     data: {
