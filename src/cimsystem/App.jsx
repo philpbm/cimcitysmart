@@ -1,6 +1,7 @@
 "use client";
 /* ============================================================
-   CIMSYSTEM V2 — Application (maquette)
+   CIMSYSTEM V2 — Application
+   build: etape 1 (tableau de bord reel) + etape 2 (carte refaite)
    ============================================================ */
 import React,{useState,useMemo,useRef,useCallback,useEffect} from "react";
 import {
