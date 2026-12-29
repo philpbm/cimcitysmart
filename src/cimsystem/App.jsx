@@ -301,8 +301,12 @@ function seedCourriers(rec){return [
   {id:3,date:"2024-04-15",sens:"Envoyé",canal:"Recommandé",objet:"Titre de concession renouvelé",type:"Titre de concession",statut:"Envoyé"},
 ];}
 function gravePhoto(ref,v){
-  const bgs=["#6b7280","#7c6f64","#566270","#7a6a55"];const bg=bgs[v%bgs.length];
-  const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='480' height='340'><rect width='480' height='340' fill='#dfe3e8'/><rect y='235' width='480' height='105' fill='#aeb6bd'/><rect x='120' y='66' width='150' height='174' rx='10' fill='${bg}'/><rect x='138' y='90' width='114' height='84' rx='4' fill='#eef1f4' opacity='0.5'/><rect x='300' y='150' width='72' height='90' rx='6' fill='${bg}' opacity='0.85'/><text x='240' y='300' font-family='sans-serif' font-size='18' fill='#3b4252' text-anchor='middle'>${ref}</text></svg>`;
+  let h=0;const s=(ref||"")+"|"+v;for(let i=0;i<s.length;i++)h=((h<<5)-h+s.charCodeAt(i))|0;h=Math.abs(h);
+  const stones=["#8d9298","#9a8f82","#7d8894","#8a8277","#a1a7ad"];const stone=stones[(h+v)%stones.length];
+  const rounded=h%2===0;const cross=h%3===0;const flower=["#b64a63","#c98a2b","#7a6cae","#b0493f"][h%4];
+  const head=rounded?`<path d='M150 70 a60 60 0 0 1 120 0 V250 H150 Z' fill='url(#st)'/>`:`<rect x='150' y='70' width='120' height='180' rx='6' fill='url(#st)'/>`;
+  const sym=cross?`<g stroke='#4b5059' stroke-width='6' opacity='.6'><line x1='210' y1='96' x2='210' y2='140'/><line x1='192' y1='112' x2='228' y2='112'/></g>`:`<circle cx='210' cy='113' r='13' fill='none' stroke='#4b5059' stroke-width='5' opacity='.5'/>`;
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='480' height='340'><defs><linearGradient id='sky' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#cfe0ee'/><stop offset='1' stop-color='#eef3f6'/></linearGradient><linearGradient id='st' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${stone}'/><stop offset='1' stop-color='#5f6670'/></linearGradient></defs><rect width='480' height='340' fill='url(#sky)'/><rect y='250' width='480' height='90' fill='#6f8a53'/><rect y='250' width='480' height='14' fill='#5f7a46'/><ellipse cx='210' cy='258' rx='120' ry='16' fill='#000' opacity='.12'/><rect x='132' y='236' width='156' height='22' rx='4' fill='#b9bdc2'/>${head}${sym}<rect x='168' y='152' width='84' height='5' rx='2' fill='#3f444d' opacity='.55'/><rect x='172' y='168' width='76' height='4' rx='2' fill='#3f444d' opacity='.4'/><rect x='176' y='182' width='68' height='4' rx='2' fill='#3f444d' opacity='.4'/><g><rect x='300' y='214' width='26' height='40' rx='3' fill='#d8d2c6'/><circle cx='308' cy='210' r='8' fill='${flower}'/><circle cx='320' cy='206' r='8' fill='${flower}'/><circle cx='314' cy='215' r='8' fill='${flower}'/></g></svg>`;
   return "data:image/svg+xml;utf8,"+encodeURIComponent(svg);
 }
 function seedPhotos(ref){return [
@@ -1659,8 +1663,10 @@ const GEO_FLAT=GEO_LAYERS.reduce((a,g)=>a.concat(g.layers),[]);
 /* ===== Carte du Plan (emplacements + thématiques + catalogue WMS) ===== */
 function CimMap({cem,empl,concByRef,thematique,aN,aS,geoLayers,focus,onEmpl}){
   const elRef=useRef(null),mapRef=useRef(null),emplRef=useRef(null),selRef=useRef(null),wmsRef=useRef({}),lastCemRef=useRef(null);
+  const [emplCount,setEmplCount]=useState(null);
   const yearsTo=(exp)=>{const m=String(exp||"").match(/\d{4}/);return m?(+m[0])-2026:null;};
   const colorOf=(ref)=>{const c=(concByRef||{})[ref];
+    if(thematique==="neutre")return c?"#8CA0B3":"#E2E8F0";
     if(!c)return "#CBD5E1";
     if(thematique==="statut")return (STATUTS[c.statut]||{}).ring||"#64748B";
     if(thematique==="nature")return (NATURES[c.nature]||{}).color||"#94A3B8";
@@ -1676,10 +1682,11 @@ function CimMap({cem,empl,concByRef,thematique,aN,aS,geoLayers,focus,onEmpl}){
     L.control.layers({"Plan (OSM)":osm,"Vue aérienne (Esri)":aer},{},{position:"topright",collapsed:true}).addTo(map);
     mapRef.current=map;setTimeout(()=>map.invalidateSize(),150);
   },[]);
-  useEffect(()=>{const map=mapRef.current;if(!map||!empl||!empl.features)return;
+  useEffect(()=>{const map=mapRef.current;if(!map)return;if(!empl||!empl.features){setEmplCount(null);return;}
     if(emplRef.current){try{map.removeLayer(emplRef.current);}catch(e){}emplRef.current=null;}selRef.current=null;
     const scoped=cem&&cem.id!=="all";
     const feats=empl.features.filter(f=>{const p=f.properties||{};if(scoped&&p.cim_nom!==cem.nom)return false;return shown(p.e_emplacement);});
+    setEmplCount(feats.length);
     if(!feats.length)return;
     const base=(f)=>({color:"#1e293b",weight:.4,fillColor:colorOf(f.properties&&f.properties.e_emplacement),fillOpacity:.82});
     const layer=L.geoJSON({type:"FeatureCollection",features:feats},{renderer:L.canvas(),style:base,
@@ -1707,16 +1714,20 @@ function CimMap({cem,empl,concByRef,thematique,aN,aS,geoLayers,focus,onEmpl}){
       else cur[l.id].setOpacity(op);});
     if(emplRef.current&&emplRef.current.bringToFront)emplRef.current.bringToFront();
   },[geoLayers]);
-  return(<div ref={elRef} className="h-full w-full" style={{background:"#dfe7da"}}/>);
+  return(<div className="relative h-full w-full">
+    <div ref={elRef} className="h-full w-full" style={{background:"#dfe7da"}}/>
+    {emplCount===0&&<div className="pointer-events-none absolute left-1/2 top-4 z-[500] -translate-x-1/2 rounded-lg bg-amber-500 px-4 py-2 text-center text-[12px] font-medium text-white shadow">Aucun emplacement chargé pour ce cimetière.<br/>Relancez l'amorçage géométrie (/api/amorcage-geo).</div>}
+  </div>);
 }
 
 /* ===== Panneau du Plan (thématiques, filtres, catalogue) ===== */
 function PlanPanel({thematique,setThematique,aN,setAN,aS,setAS,geoLayers,setGeoLayers,onCreate}){
-  const THEMES=[["nature","Natures"],["statut","Statuts"],["echeance","Échéances"],["duree","Durées"]];
+  const THEMES=[["neutre","Neutre"],["nature","Natures"],["statut","Statuts"],["echeance","Échéances"],["duree","Durées"]];
   const toggleSet=(setFn,key)=>setFn(prev=>{const n=new Set(prev);n.has(key)?n.delete(key):n.add(key);return n;});
   const toggleLayer=(l)=>setGeoLayers(g=>{const n={...g};if(n[l.id]!=null)delete n[l.id];else n[l.id]=l.opacity!=null?l.opacity:1;return n;});
   const setOpacity=(id,v)=>setGeoLayers(g=>({...g,[id]:v}));
-  const legend=thematique==="nature"?Object.entries(NATURES).map(([k,v])=>({label:v.label,color:v.color}))
+  const legend=thematique==="neutre"?[{label:"Emplacement occupé",color:"#8CA0B3"},{label:"Libre / sans concession",color:"#E2E8F0"}]
+    :thematique==="nature"?Object.entries(NATURES).map(([k,v])=>({label:v.label,color:v.color}))
     :thematique==="statut"?Object.entries(STATUTS).map(([k,v])=>({label:v.label,color:v.ring}))
     :thematique==="echeance"?[{label:"Échue",color:"#C0392B"},{label:"Échéance < 3 ans",color:"#E08E33"},{label:"Au-delà de 3 ans",color:"#2E971F"},{label:"Inconnue",color:"#94A3B8"}]
     :[{label:"50 ans et plus / perpétuelle",color:"#1D48CC"},{label:"30 à 49 ans",color:"#7D7C83"},{label:"Moins de 30 ans",color:"#A88E6A"}];
