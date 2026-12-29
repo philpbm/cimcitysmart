@@ -204,7 +204,7 @@ const DOC_TYPES=[
   {k:"dispersion",nom:"Autorisation de dispersion des cendres",base:"CDLD art. L1232-26 §2",c:"#2E971F"},
   {k:"transport",nom:"Autorisation de transport de corps",base:"police des funérailles",c:"#7D7C83"},
   {k:"titre",nom:"Titre de concession",base:"règlement communal",c:"#854B3D"},
-  {k:"echeance",nom:"Avis d'échéance / renouvellement",base:"CDLD art. L1232-12 §2",c:"#CD0947"},
+  {k:"echeance",nom:"Avis d'échéance / renouvellement",base:"CDLD art. L1232-12 §2",c:"#0028F0"},
   {k:"sihl1945",nom:"Demande d'enlèvement / déplacement — sépulture < 1945",base:"AGW 29/10/2009 art. 44 — SPW IAS",c:"#E6790A"},
 ];
 
@@ -327,7 +327,7 @@ function InterventionModal({initRef,records,onClose,onCreate}){
   const submit=()=>{const rc=records[f.ref];onCreate({id:"IV-"+Date.now(),ref:f.ref,cimetiere:rc?.cimetiere||"—",destinataire:f.destinataire,motif:f.motif,priorite:f.priorite,description:f.description,statut:f.destinataire==="Famille"?"Notifiée famille":"Ouverte",date:ymd(new Date(2026,5,24)),photos:f.photos});};
   return(<div className="fixed inset-0 z-[9998] grid place-items-center bg-black/30 p-4" onClick={onClose}>
     <div className="max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-xl bg-white shadow-xl" onClick={e=>e.stopPropagation()}>
-      <div className="sticky top-0 flex items-center justify-between border-b border-slate-100 bg-white px-4 py-3"><span className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-800"><Wrench size={16} className="text-[#CD0947]"/>Demande d'intervention</span><button onClick={onClose}><X size={18} className="text-slate-400"/></button></div>
+      <div className="sticky top-0 flex items-center justify-between border-b border-slate-100 bg-white px-4 py-3"><span className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-800"><Wrench size={16} className="text-[#0028F0]"/>Demande d'intervention</span><button onClick={onClose}><X size={18} className="text-slate-400"/></button></div>
       <div className="grid grid-cols-2 gap-x-4 gap-y-3 p-4">
         <Field label="Concession">{initRef?<Inp value={f.ref} onChange={()=>{}}/>:<Sel value={f.ref} onChange={e=>up("ref",e.target.value)}>{refs.slice(0,300).map(r=>{const rc=records[r];return <option key={r} value={r}>{r} — {rc&&rc.denom1}</option>;})}</Sel>}</Field>
         <Field label="Destinataire"><Sel value={f.destinataire} onChange={e=>up("destinataire",e.target.value)}><option>Service interne</option><option>Famille</option></Sel></Field>
@@ -338,13 +338,13 @@ function InterventionModal({initRef,records,onClose,onCreate}){
           <div className="mb-1 text-[11px] font-medium text-slate-500">Photos</div>
           <div className="flex flex-wrap items-center gap-2">
             {f.photos.map((p,i)=><img key={i} src={p.url} className="h-16 w-20 rounded-md border border-slate-200 object-cover"/>)}
-            <label className="flex h-16 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-dashed border-slate-300 text-[10px] text-slate-400 hover:border-[#CD0947]/40 hover:text-[#CD0947]"><Camera size={16}/>Ajouter<input type="file" accept="image/*" className="hidden" onChange={addPhoto}/></label>
+            <label className="flex h-16 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-dashed border-slate-300 text-[10px] text-slate-400 hover:border-[#0028F0]/40 hover:text-[#0028F0]"><Camera size={16}/>Ajouter<input type="file" accept="image/*" className="hidden" onChange={addPhoto}/></label>
           </div>
         </div>
       </div>
       <div className="sticky bottom-0 flex justify-end gap-2 border-t border-slate-100 bg-white px-4 py-3">
         <button onClick={onClose} className="rounded-md border border-slate-300 px-4 py-2 text-[12.5px] text-slate-700 hover:bg-slate-100">Annuler</button>
-        <button onClick={submit} className="rounded-md bg-[#CD0947] px-4 py-2 text-[12.5px] font-medium text-white hover:opacity-90">Créer la demande</button>
+        <button onClick={submit} className="rounded-full bg-[#0028F0] px-4 py-2 text-[12.5px] font-medium text-white hover:opacity-90">Créer la demande</button>
       </div>
     </div></div>);
 }
@@ -375,7 +375,7 @@ function Interventions({interventions,records,onAdd,onStatut}){
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
       <div><h2 className="text-[15px] font-semibold text-slate-800">Demandes d'intervention</h2>
         <p className="text-[11.5px] text-slate-500">Interventions sur sépultures — service interne ou notification aux familles (entretien, sécurité…).</p></div>
-      <button onClick={()=>setCreate(true)} className="flex items-center gap-1.5 rounded-md bg-[#CD0947] px-3.5 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><Plus size={15}/>Nouvelle demande</button>
+      <button onClick={()=>setCreate(true)} className="flex items-center gap-1.5 rounded-full bg-[#0028F0] px-3.5 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><Plus size={15}/>Nouvelle demande</button>
     </div>
     <div className="mb-3 flex flex-wrap gap-2 text-[12px]">
       <Sel value={fStatut} onChange={e=>setFStatut(e.target.value)}><option>Tous</option>{Object.keys(INTERV_STATUT).map(s=><option key={s}>{s}</option>)}</Sel>
@@ -436,8 +436,8 @@ function Dossier({rec:rec0,onBack,interventions=[],onAddIntervention,onUpdateRec
         <div className="font-mono text-[15px] font-semibold text-slate-900">{rec.ref}</div>
         <div className="mt-0.5 text-[12px] text-slate-600">{rec.denom1}</div>
         <div className="mt-2 flex flex-wrap gap-1.5">{nat&&<Pill color={nat.color}>{nat.label}</Pill>}<Pill color={st.ring}>{st.label}</Pill></div>
-        <button onClick={()=>onPlan&&onPlan(rec.ref)} className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-md bg-[#CD0947] px-3 py-1.5 text-[12px] font-medium text-white hover:opacity-90"><Map size={14}/>Voir sur le plan</button>
-        <button onClick={()=>onQR&&onQR({ref:rec.ref,defunt:(rec.inhumes&&rec.inhumes[0]&&rec.inhumes[0].nom)||rec.denom1})} className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-[#CD0947]/40 px-3 py-1.5 text-[12px] font-medium text-[#CD0947] hover:bg-[#CD0947]/5"><QrCode size={14}/>QR mémoriel — commander une plaque</button>
+        <button onClick={()=>onPlan&&onPlan(rec.ref)} className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-[#0028F0] px-3 py-1.5 text-[12px] font-medium text-white hover:opacity-90"><Map size={14}/>Voir sur le plan</button>
+        <button onClick={()=>onQR&&onQR({ref:rec.ref,defunt:(rec.inhumes&&rec.inhumes[0]&&rec.inhumes[0].nom)||rec.denom1})} className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-[#0028F0]/40 px-3 py-1.5 text-[12px] font-medium text-[#0028F0] hover:bg-[#0028F0]/5"><QrCode size={14}/>QR mémoriel — commander une plaque</button>
       </div>
       <div className="mt-4 space-y-0.5">
         {secs.map(([k,label,icon])=>(
@@ -467,18 +467,18 @@ function Dossier({rec:rec0,onBack,interventions=[],onAddIntervention,onUpdateRec
             <div className="overflow-hidden rounded-lg border border-slate-200"><img src={photos[shownPhoto]?.url||photos[principalIdx].url} className="h-64 w-full object-cover"/></div>
             <div className="mt-2 flex flex-wrap gap-2">
               {photos.map((p,i)=>(<div key={i} className="group relative">
-                <img src={p.url} onClick={()=>setShownPhoto(i)} className={`h-16 w-24 cursor-pointer rounded-md border-2 object-cover ${i===shownPhoto?"border-[#CD0947]":"border-transparent hover:border-slate-300"}`}/>
-                {p.principal&&<span className="absolute left-1 top-1 rounded bg-[#CD0947] px-1 text-[9px] text-white">Principale</span>}
+                <img src={p.url} onClick={()=>setShownPhoto(i)} className={`h-16 w-24 cursor-pointer rounded-md border-2 object-cover ${i===shownPhoto?"border-[#0028F0]":"border-transparent hover:border-slate-300"}`}/>
+                {p.principal&&<span className="absolute left-1 top-1 rounded bg-[#0028F0] px-1 text-[9px] text-white">Principale</span>}
                 <div className="mt-0.5 flex items-center justify-between text-[9.5px] text-slate-400"><span className="truncate">{p.label}</span></div>
                 <div className="mt-0.5 flex gap-1">
                   {!p.principal&&<button onClick={()=>setPrincipal(i)} className="rounded bg-slate-100 px-1.5 py-0.5 text-[9.5px] text-slate-600 hover:bg-slate-200">★ principale</button>}
                   <button onClick={()=>delPhoto(i)} className="rounded bg-slate-100 px-1.5 py-0.5 text-[9.5px] text-slate-500 hover:bg-red-50 hover:text-red-500">supprimer</button>
                 </div>
               </div>))}
-              <label className="flex h-16 w-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-dashed border-slate-300 text-[10px] text-slate-400 hover:border-[#CD0947]/40 hover:text-[#CD0947]"><Camera size={16}/>Ajouter<input type="file" accept="image/*" className="hidden" onChange={addPhoto}/></label>
+              <label className="flex h-16 w-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-dashed border-slate-300 text-[10px] text-slate-400 hover:border-[#0028F0]/40 hover:text-[#0028F0]"><Camera size={16}/>Ajouter<input type="file" accept="image/*" className="hidden" onChange={addPhoto}/></label>
             </div>
             <p className="mt-2 text-[11px] text-slate-400">L'image principale s'affiche en tête de la fiche. Les autres photos restent liées à la concession.</p>
-          </>:<label className="flex cursor-pointer items-center gap-2 text-[12px] text-[#CD0947]"><Camera size={15}/>Ajouter une première photo<input type="file" accept="image/*" className="hidden" onChange={addPhoto}/></label>}
+          </>:<label className="flex cursor-pointer items-center gap-2 text-[12px] text-[#0028F0]"><Camera size={15}/>Ajouter une première photo<input type="file" accept="image/*" className="hidden" onChange={addPhoto}/></label>}
         </Card></div>
 
         <div ref={el=>refs.current.empl=el}><Card title="Emplacement & description" icon={<MapPin size={14}/>}>
@@ -509,7 +509,7 @@ function Dossier({rec:rec0,onBack,interventions=[],onAddIntervention,onUpdateRec
         </Card></div>
 
         <div ref={el=>refs.current.interv=el}><Card title="Demandes d'intervention" icon={<Wrench size={14}/>}>
-          <div className="mb-2 flex justify-end"><button onClick={()=>setIvOpen(true)} className="flex items-center gap-1.5 rounded-md bg-[#CD0947] px-3 py-1.5 text-[12px] font-medium text-white hover:opacity-90"><Plus size={14}/>Demander une intervention</button></div>
+          <div className="mb-2 flex justify-end"><button onClick={()=>setIvOpen(true)} className="flex items-center gap-1.5 rounded-full bg-[#0028F0] px-3 py-1.5 text-[12px] font-medium text-white hover:opacity-90"><Plus size={14}/>Demander une intervention</button></div>
           {myInterv.length?myInterv.map(i=>(<div key={i.id} className="flex items-center gap-3 border-t border-slate-100 py-2 first:border-0">
             {i.photos&&i.photos[0]?<img src={i.photos[0].url} className="h-12 w-16 shrink-0 rounded object-cover"/>:<span className="grid h-12 w-16 shrink-0 place-items-center rounded bg-slate-100 text-slate-300"><Wrench size={16}/></span>}
             <div className="min-w-0 flex-1"><div className="flex items-center gap-2"><span className="text-[12.5px] font-medium text-slate-800">{i.motif}</span>
@@ -523,7 +523,7 @@ function Dossier({rec:rec0,onBack,interventions=[],onAddIntervention,onUpdateRec
           <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5">
             <span className="text-[11px] text-slate-500">Produire un document :</span>
             <Sel value={prodType} onChange={e=>setProdType(e.target.value)}>{DOC_TYPES.map(d=><option key={d.k} value={d.k}>{d.nom}</option>)}</Sel>
-            <button onClick={produceDoc} className="flex items-center gap-1.5 rounded-md bg-[#CD0947] px-3 py-1.5 text-[12px] font-medium text-white hover:opacity-90"><FileCheck2 size={14}/>Produire & journaliser</button>
+            <button onClick={produceDoc} className="flex items-center gap-1.5 rounded-full bg-[#0028F0] px-3 py-1.5 text-[12px] font-medium text-white hover:opacity-90"><FileCheck2 size={14}/>Produire & journaliser</button>
             <label className="ml-auto flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-[12px] text-slate-700 hover:bg-slate-100"><Paperclip size={14}/>Joindre un scan / e-mail (.msg, .pdf, image)<input type="file" className="hidden" onChange={uploadScan}/></label>
           </div>
           {(rec.courriers||[]).length?<div className="relative ml-1 border-l-2 border-slate-100 pl-4">
@@ -615,7 +615,7 @@ function CreateConcession({onClose,onCreate}){
   };
   return(<div className="fixed inset-0 z-[9998] grid place-items-center bg-black/30 p-4" onClick={onClose}>
     <div className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl" onClick={e=>e.stopPropagation()}>
-      <div className="sticky top-0 flex items-center justify-between border-b border-slate-100 bg-white px-4 py-3"><span className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-800"><FilePlus size={16} className="text-[#CD0947]"/>Créer une nouvelle concession</span><button onClick={onClose}><X size={18} className="text-slate-400"/></button></div>
+      <div className="sticky top-0 flex items-center justify-between border-b border-slate-100 bg-white px-4 py-3"><span className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-800"><FilePlus size={16} className="text-[#0028F0]"/>Créer une nouvelle concession</span><button onClick={onClose}><X size={18} className="text-slate-400"/></button></div>
       <div className="p-4">
         <Sub>Identité de la concession</Sub><Grid3>
           <Field label="Référence (allée/n°)"><Inp value={f.ref} onChange={e=>up("ref",e.target.value)} placeholder="auto si vide — ex. ALM/T31"/></Field>
@@ -639,7 +639,7 @@ function CreateConcession({onClose,onCreate}){
       </div>
       <div className="sticky bottom-0 flex justify-end gap-2 border-t border-slate-100 bg-white px-4 py-3">
         <button onClick={onClose} className="rounded-md border border-slate-300 px-4 py-2 text-[12.5px] text-slate-700 hover:bg-slate-100">Annuler</button>
-        <button onClick={submit} className="rounded-md bg-[#CD0947] px-4 py-2 text-[12.5px] font-medium text-white hover:opacity-90">Créer & ouvrir le dossier</button>
+        <button onClick={submit} className="rounded-full bg-[#0028F0] px-4 py-2 text-[12.5px] font-medium text-white hover:opacity-90">Créer & ouvrir le dossier</button>
       </div>
     </div></div>);
 }
@@ -658,7 +658,7 @@ function Concessions({onOpen,search,extra,onCreate,defaultCim,onPlan,dbRows}){
     <div className="flex items-center justify-between border-b border-slate-100 px-5 pt-4 pb-2">
       <div><h2 className="text-[15px] font-semibold text-slate-800">Concessions — Gerpinnes</h2>
         <p className="text-[11.5px] text-slate-500">{rows.length} / {all.length} concessions {Array.isArray(dbRows)?<span className="ml-1 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">base de données</span>:null} · cliquez une ligne pour ouvrir le dossier · <span className="inline-flex items-center gap-0.5"><Map size={11}/> pour localiser sur le plan</span></p></div>
-      <button onClick={()=>setCreate(true)} className="flex items-center gap-1.5 rounded-md bg-[#CD0947] px-3.5 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><FilePlus size={15}/>Créer une concession</button>
+      <button onClick={()=>setCreate(true)} className="flex items-center gap-1.5 rounded-full bg-[#0028F0] px-3.5 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><FilePlus size={15}/>Créer une concession</button>
     </div>
     <div className="border-b border-slate-200 bg-slate-50 px-5 py-2">
       <button onClick={()=>setFopen(!fopen)} className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400"><Filter size={13}/>Filtres & recherche {fopen?<ChevronDown size={13}/>:<ChevronRight size={13}/>}</button>
@@ -681,7 +681,7 @@ function Concessions({onOpen,search,extra,onCreate,defaultCim,onPlan,dbRows}){
           <td className="px-2 py-1.5 font-mono text-slate-500">{r.expiration}</td>
           <td className="px-2 py-1.5 font-mono text-slate-500">{r.placesOcc}/{r.placesTot}</td>
           <td className="px-2 py-1.5 text-slate-600">{r.personnes.responsable[0]?.nom}</td>
-          <td className="px-2 py-1.5 text-right"><button onClick={e=>{e.stopPropagation();onPlan&&onPlan(r.ref);}} title="Localiser sur le plan" className="inline-grid h-7 w-7 place-items-center rounded-md border border-slate-200 text-slate-500 hover:border-[#CD0947]/40 hover:text-[#CD0947]"><Map size={14}/></button></td>
+          <td className="px-2 py-1.5 text-right"><button onClick={e=>{e.stopPropagation();onPlan&&onPlan(r.ref);}} title="Localiser sur le plan" className="inline-grid h-7 w-7 place-items-center rounded-md border border-slate-200 text-slate-500 hover:border-[#0028F0]/40 hover:text-[#0028F0]"><Map size={14}/></button></td>
         </tr>);})}</tbody></table>
       {rows.length===0&&<p className="p-6 text-center text-[12px] italic text-slate-400">Aucune concession ne correspond aux filtres.</p>}
     </div>
@@ -774,13 +774,13 @@ function Configuration(){
   const tabs=[["tarifs","Tarifs des concessions"],["durees","Durées"],["taxes","Taxes & redevances"],["regles","Règles & délais"]];
   const upd=(arr,set,i,k,v)=>set(arr.map((row,j)=>j===i?{...row,[k]:v}:row));
   const del=(arr,set,i)=>set(arr.filter((_,j)=>j!==i));
-  const Cell=({v,on,mono})=><input value={v} onChange={e=>on(e.target.value)} className={`w-full rounded border border-transparent px-1.5 py-1 text-[12px] outline-none hover:border-slate-200 focus:border-[#CD0947]/50 focus:bg-white ${mono?"font-mono text-slate-600":"text-slate-700"}`}/>;
+  const Cell=({v,on,mono})=><input value={v} onChange={e=>on(e.target.value)} className={`w-full rounded border border-transparent px-1.5 py-1 text-[12px] outline-none hover:border-slate-200 focus:border-[#0028F0]/50 focus:bg-white ${mono?"font-mono text-slate-600":"text-slate-700"}`}/>;
   const Trash=({on})=><button onClick={on} className="rounded p-1 text-slate-300 hover:bg-red-50 hover:text-red-500"><Trash2 size={14}/></button>;
-  const AddBtn=({on,label})=><button onClick={on} className="mt-2 flex items-center gap-1.5 rounded-md border border-dashed border-slate-300 px-3 py-1.5 text-[12px] text-slate-500 hover:border-[#CD0947]/40 hover:text-[#CD0947]"><Plus size={14}/>{label}</button>;
+  const AddBtn=({on,label})=><button onClick={on} className="mt-2 flex items-center gap-1.5 rounded-md border border-dashed border-slate-300 px-3 py-1.5 text-[12px] text-slate-500 hover:border-[#0028F0]/40 hover:text-[#0028F0]"><Plus size={14}/>{label}</button>;
   return(<div className="flex h-full flex-col bg-slate-50">
     <div className="flex items-end justify-between border-b border-slate-200 bg-white px-5 pt-3">
-      <div className="flex gap-1 text-[12.5px]">{tabs.map(([k,l])=><button key={k} onClick={()=>setTab(k)} className={`rounded-t-md px-3 py-2 ${tab===k?"border-b-2 border-[#CD0947] font-semibold text-slate-900":"text-slate-500 hover:text-slate-700"}`}>{l}</button>)}</div>
-      <button onClick={()=>toast("Paramètres enregistrés")} className="mb-1.5 flex items-center gap-1.5 rounded-md bg-[#CD0947] px-3.5 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><Save size={15}/>Enregistrer</button>
+      <div className="flex gap-1 text-[12.5px]">{tabs.map(([k,l])=><button key={k} onClick={()=>setTab(k)} className={`rounded-t-md px-3 py-2 ${tab===k?"border-b-2 border-[#0028F0] font-semibold text-slate-900":"text-slate-500 hover:text-slate-700"}`}>{l}</button>)}</div>
+      <button onClick={()=>toast("Paramètres enregistrés")} className="mb-1.5 flex items-center gap-1.5 rounded-full bg-[#0028F0] px-3.5 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><Save size={15}/>Enregistrer</button>
     </div>
     <div className="min-h-0 flex-1 overflow-y-auto p-5">
       <p className="mb-3 text-[12px] text-slate-500">Paramètres propres au règlement communal — pilotés par le gestionnaire. Cliquez une valeur pour la modifier.</p>
@@ -819,8 +819,8 @@ function Configuration(){
 
       {tab==="regles"&&<div className="rounded-xl border border-slate-200 bg-white p-3">
         {regles.map((r,i)=>(<div key={i} className="flex items-center gap-2 border-b border-slate-50 py-1.5 last:border-0">
-          <input value={r.k} onChange={e=>upd(regles,setRegles,i,"k",e.target.value)} className="w-64 shrink-0 rounded border border-transparent px-1.5 py-1 text-[12px] font-medium text-slate-700 outline-none hover:border-slate-200 focus:border-[#CD0947]/50 focus:bg-white"/>
-          <input value={r.v} onChange={e=>upd(regles,setRegles,i,"v",e.target.value)} className="flex-1 rounded border border-transparent px-1.5 py-1 text-[12px] text-slate-600 outline-none hover:border-slate-200 focus:border-[#CD0947]/50 focus:bg-white"/>
+          <input value={r.k} onChange={e=>upd(regles,setRegles,i,"k",e.target.value)} className="w-64 shrink-0 rounded border border-transparent px-1.5 py-1 text-[12px] font-medium text-slate-700 outline-none hover:border-slate-200 focus:border-[#0028F0]/50 focus:bg-white"/>
+          <input value={r.v} onChange={e=>upd(regles,setRegles,i,"v",e.target.value)} className="flex-1 rounded border border-transparent px-1.5 py-1 text-[12px] text-slate-600 outline-none hover:border-slate-200 focus:border-[#0028F0]/50 focus:bg-white"/>
           <Trash on={()=>del(regles,setRegles,i)}/></div>))}
         <AddBtn label="Ajouter une règle" on={()=>setRegles(a=>[...a,{k:"Nouvelle règle",v:""}])}/>
       </div>}
@@ -890,7 +890,7 @@ function FCOrderModal({src,onClose,onOrder}){
   };
   return(<div className="fixed inset-0 z-[9998] grid place-items-center bg-black/40 p-4" onClick={onClose}>
     <div className="max-h-[92vh] w-full max-w-3xl overflow-auto rounded-xl bg-white shadow-2xl" onClick={e=>e.stopPropagation()}>
-      <div className="flex items-center justify-between bg-gradient-to-r from-[#CD0947] to-[#a10838] px-5 py-3 text-white">
+      <div className="flex items-center justify-between bg-gradient-to-r from-[#0028F0] to-[#a10838] px-5 py-3 text-white">
         <div className="flex items-center gap-2"><QrCode size={18}/><div><div className="text-[10px] uppercase tracking-wide text-white/70">QR mémoriel — partenaire Forever Connected</div><div className="text-[15px] font-semibold">Commander une plaque QR{src.defunt?` — ${src.defunt}`:""}</div></div></div>
         <button onClick={onClose}><X size={18} className="text-white/80"/></button>
       </div>
@@ -898,8 +898,8 @@ function FCOrderModal({src,onClose,onOrder}){
         <div>
           <p className="mb-2 text-[12px] text-slate-600">Chaque pack Forever Connected comprend une <b>plaque ou un médaillon QR résistant aux intempéries</b> (à fixer sur la tombe, la stèle ou le columbarium) et une <b>page d'hommage en ligne</b> que la famille remplit de photos, vidéos et souvenirs.</p>
           <div className="grid max-h-64 grid-cols-2 gap-2 overflow-auto pr-1">
-            {FC_PRODUCTS.map(pr=>(<button key={pr.id} onClick={()=>setSel(pr.id)} className={`rounded-lg border p-2 text-left text-[12px] transition ${sel===pr.id?"border-[#CD0947] bg-[#CD0947]/5 ring-1 ring-[#CD0947]":"border-slate-200 hover:border-slate-300"}`}>
-              <div className="flex items-center gap-1.5 font-medium text-slate-800"><Heart size={12} className="text-[#CD0947]"/>{pr.nom}</div>
+            {FC_PRODUCTS.map(pr=>(<button key={pr.id} onClick={()=>setSel(pr.id)} className={`rounded-lg border p-2 text-left text-[12px] transition ${sel===pr.id?"border-[#0028F0] bg-[#0028F0]/5 ring-1 ring-[#0028F0]":"border-slate-200 hover:border-slate-300"}`}>
+              <div className="flex items-center gap-1.5 font-medium text-slate-800"><Heart size={12} className="text-[#0028F0]"/>{pr.nom}</div>
               <div className="mt-0.5 text-[10.5px] text-slate-500">{pr.cat} · {pr.prix}</div>
             </button>))}
           </div>
@@ -908,7 +908,7 @@ function FCOrderModal({src,onClose,onOrder}){
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-center">
           <div className="text-[10.5px] font-semibold uppercase tracking-wide text-slate-400">Page d'hommage liée</div>
           {qr&&<img src={qr} alt="QR" className="mx-auto my-2 h-32 w-32"/>}
-          <a href={tribute} target="_blank" rel="noopener" className="break-all text-[10.5px] text-[#CD0947] hover:underline">{tribute}</a>
+          <a href={tribute} target="_blank" rel="noopener" className="break-all text-[10.5px] text-[#0028F0] hover:underline">{tribute}</a>
           <p className="mt-2 text-[10px] text-slate-400">Le QR définitif (design artistique) est fourni par Forever Connected sur la plaque livrée.</p>
         </div>
       </div>
@@ -916,7 +916,7 @@ function FCOrderModal({src,onClose,onOrder}){
         <span className="text-[10.5px] text-slate-400">Boutique partenaire (Shopify) — paiement Bancontact/carte, livraison en Belgique. Espace Pro villes & municipalités disponible.</span>
         <div className="flex gap-2">
           <button onClick={()=>order(false)} className="rounded-md border border-slate-300 px-3.5 py-2 text-[12.5px] text-slate-700 hover:bg-slate-100">Enregistrer la demande</button>
-          <button onClick={()=>order(true)} className="flex items-center gap-1.5 rounded-md bg-[#CD0947] px-3.5 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><ShoppingCart size={14}/>Commander chez Forever Connected</button>
+          <button onClick={()=>order(true)} className="flex items-center gap-1.5 rounded-full bg-[#0028F0] px-3.5 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><ShoppingCart size={14}/>Commander chez Forever Connected</button>
         </div>
       </div>
     </div></div>);
@@ -924,10 +924,10 @@ function FCOrderModal({src,onClose,onOrder}){
 function QRMemorielModule({orders,onQR}){
   return(<div className="h-full overflow-auto bg-slate-50 p-6">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="flex items-center gap-2"><QrCode size={18} className="text-[#CD0947]"/><h2 className="text-[15px] font-semibold text-slate-800">QR mémoriels — Forever Connected</h2></div>
+      <div className="flex items-center gap-2"><QrCode size={18} className="text-[#0028F0]"/><h2 className="text-[15px] font-semibold text-slate-800">QR mémoriels — Forever Connected</h2></div>
       <div className="flex gap-2">
         <a href={FC_STORE+"/collections/qr-memorial-plaques-graves-headstones"} target="_blank" rel="noopener" className="flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-[12px] text-slate-700 hover:bg-slate-50"><ExternalLink size={13}/>Boutique partenaire</a>
-        <button onClick={()=>onQR&&onQR({ref:"",defunt:""})} className="flex items-center gap-1.5 rounded-md bg-[#CD0947] px-3 py-1.5 text-[12px] font-medium text-white hover:opacity-90"><ShoppingCart size={14}/>Nouvelle commande</button>
+        <button onClick={()=>onQR&&onQR({ref:"",defunt:""})} className="flex items-center gap-1.5 rounded-full bg-[#0028F0] px-3 py-1.5 text-[12px] font-medium text-white hover:opacity-90"><ShoppingCart size={14}/>Nouvelle commande</button>
       </div>
     </div>
     <p className="mt-1 max-w-3xl text-[12px] text-slate-500">Plaques et médaillons QR reliés à une page d'hommage en ligne. Les familles commandent depuis le portail public ou la fiche de concession ; la commande est transmise au partenaire Forever Connected (boutique Shopify + plateforme qreb.eu). Configuration dans Paramètres › Forever Connected.</p>
@@ -942,7 +942,7 @@ function QRMemorielModule({orders,onQR}){
           <td className="px-3 py-2 font-mono text-[11px] text-slate-600">{o.ref}</td>
           <td className="px-3 py-2 text-slate-700">{o.produit}<div className="text-[10.5px] text-slate-400">{o.prix}</div></td>
           <td className="px-3 py-2"><span className="rounded-full px-2 py-0.5 text-[11px] font-medium" style={{background:(FC_STATUTS[o.statut]||"#888")+"1A",color:FC_STATUTS[o.statut]||"#888"}}>{o.statut}</span></td>
-          <td className="px-3 py-2"><a href={o.tribute} target="_blank" rel="noopener" className="text-[11px] text-[#CD0947] hover:underline">{o.tribute.replace("https://","")}</a></td>
+          <td className="px-3 py-2"><a href={o.tribute} target="_blank" rel="noopener" className="text-[11px] text-[#0028F0] hover:underline">{o.tribute.replace("https://","")}</a></td>
           <td className="px-3 py-2"><img src={qrDataURL(o.tribute)} alt="QR" className="h-10 w-10"/></td>
           <td className="px-3 py-2 font-mono text-[11px] text-slate-500">{o.date}</td>
         </tr>))}</tbody></table>
@@ -954,7 +954,7 @@ function FCConnector(){
   const up=(k,v)=>setF(s=>({...s,[k]:v}));
   const Lbl=({children})=>(<label className="mb-1 block text-[11px] font-medium text-slate-500">{children}</label>);
   return(<div className="max-w-2xl space-y-3">
-    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-[12px] text-slate-600"><QrCode size={14} className="mr-1 inline text-[#CD0947]"/>Partenariat <b>Forever Connected</b> — plaques & médaillons QR reliés à une page d'hommage en ligne (plateforme qreb.eu). Les commandes des familles sont transmises à la boutique partenaire ; l'espace Pro « villes & municipalités » permet les projets patrimoniaux (cimetières « musées à ciel ouvert »).</div>
+    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-[12px] text-slate-600"><QrCode size={14} className="mr-1 inline text-[#0028F0]"/>Partenariat <b>Forever Connected</b> — plaques & médaillons QR reliés à une page d'hommage en ligne (plateforme qreb.eu). Les commandes des familles sont transmises à la boutique partenaire ; l'espace Pro « villes & municipalités » permet les projets patrimoniaux (cimetières « musées à ciel ouvert »).</div>
     <div className="grid gap-3 md:grid-cols-2">
       <div className="md:col-span-2"><Lbl>Boutique partenaire (URL)</Lbl><Inp value={f.url} onChange={e=>up("url",e.target.value)}/></div>
       <div><Lbl>Région / devise</Lbl><Sel value={f.region} onChange={e=>up("region",e.target.value)}><option>Belgique (EUR)</option><option>France (EUR)</option><option>Luxembourg (EUR)</option></Sel></div>
@@ -1010,13 +1010,13 @@ function DelibPushModal({src,onClose,onPush}){
       <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3">
         <span className="text-[10.5px] text-slate-400">Appel réel : <span className="font-mono">createItem</span> (ws4pm) ou POST <span className="font-mono">@item</span> (plonemeeting.restapi).</span>
         <div className="flex gap-2"><button onClick={onClose} className="rounded-md border border-slate-300 px-4 py-2 text-[12.5px] text-slate-700 hover:bg-slate-100">Annuler</button>
-        <button onClick={create} disabled={!f.objet} className="flex items-center gap-1.5 rounded-md bg-[#CD0947] px-4 py-2 text-[12.5px] font-medium text-white hover:opacity-90 disabled:opacity-50"><Send size={14}/>Créer le point dans iA.Délib</button></div>
+        <button onClick={create} disabled={!f.objet} className="flex items-center gap-1.5 rounded-full bg-[#0028F0] px-4 py-2 text-[12.5px] font-medium text-white hover:opacity-90 disabled:opacity-50"><Send size={14}/>Créer le point dans iA.Délib</button></div>
       </div>
     </div></div>);
 }
 function DelibModule({delibs}){
   return(<div className="h-full overflow-auto bg-slate-50 p-6">
-    <div className="flex items-center gap-2"><Gavel size={18} className="text-[#CD0947]"/><h2 className="text-[15px] font-semibold text-slate-800">Délibérations — liaison iA.Délib (iMio)</h2></div>
+    <div className="flex items-center gap-2"><Gavel size={18} className="text-[#0028F0]"/><h2 className="text-[15px] font-semibold text-slate-800">Délibérations — liaison iA.Délib (iMio)</h2></div>
     <p className="mt-1 max-w-3xl text-[12px] text-slate-500">Points envoyés à l'ordre du jour du Collège / Conseil communal via les Web Services PloneMeeting (createItem). Reprises, exhumations, règlements et tarifs sont poussés directement depuis CIMSYSTEM. Configuration dans Paramètres › iA.Délib.</p>
     <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
       {Object.entries(DELIB_STATUTS).map(([k,c])=><span key={k} className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5" style={{background:c+"1A",color:c}}><span className="h-2 w-2 rounded-full" style={{background:c}}/>{k}</span>)}
@@ -1042,7 +1042,7 @@ function DelibConnector(){
   const test=()=>{setSt("loading");setTimeout(()=>setSt("ok"),700);};
   const Lbl=({children})=>(<label className="mb-1 block text-[11px] font-medium text-slate-500">{children}</label>);
   return(<div className="max-w-2xl space-y-3">
-    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-[12px] text-slate-600"><Gavel size={14} className="mr-1 inline text-[#CD0947]"/>Liaison vers <b>iA.Délib</b> (iMio) — points de délibération créés via les Web Services PloneMeeting : <span className="font-mono text-[11px]">ws4pm.wsdl</span> (SOAP) ou <span className="font-mono text-[11px]">plonemeeting.restapi</span> (REST/JSON).</div>
+    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-[12px] text-slate-600"><Gavel size={14} className="mr-1 inline text-[#0028F0]"/>Liaison vers <b>iA.Délib</b> (iMio) — points de délibération créés via les Web Services PloneMeeting : <span className="font-mono text-[11px]">ws4pm.wsdl</span> (SOAP) ou <span className="font-mono text-[11px]">plonemeeting.restapi</span> (REST/JSON).</div>
     <div className="grid gap-3 md:grid-cols-2">
       <div className="md:col-span-2"><Lbl>URL iA.Délib (PloneMeeting)</Lbl><Inp value={f.url} onChange={e=>up("url",e.target.value)} placeholder="https://votrecommune-pm.imio-app.be"/></div>
       <div><Lbl>Protocole</Lbl><Sel value={f.mode} onChange={e=>up("mode",e.target.value)}><option value="rest">REST / JSON (plonemeeting.restapi)</option><option value="soap">SOAP / WSDL (ws4pm)</option></Sel></div>
@@ -1094,7 +1094,10 @@ const LOGO=(typeof window!=="undefined"&&window.__D2D3_LOGO__)||"";
 function D2D3Logo({className}){
   return LOGO
     ? <img src={LOGO} alt="D2D3" className={className||"h-8 w-auto"}/>
-    : <div className="text-[18px] font-black tracking-tight text-[#CD0947]">D2<span className="text-slate-700">D3</span></div>;
+    : <div className="text-[18px] font-black tracking-tight text-[#0028F0]">D2<span className="text-slate-700">D3</span></div>;
+}
+function ThreePLogo({className,color="#0028F0"}){
+  return(<svg viewBox="0 0 77 48" className={className||"h-8 w-auto"} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3P"><path d="M61.2815 0.859295H39.948V18.6474L59.1121 11.28C59.3709 11.1802 59.5959 11.4804 59.4293 11.7054L40.2313 36.8017C40.0477 37.0436 39.948 37.3354 39.948 37.6356V47.0972H52.0373V32.8469C52.0373 32.5467 52.2876 32.2963 52.5879 32.2963H61.2815C69.9666 32.2963 77 27.9829 77 16.5778C77 5.17269 69.9582 0.859295 61.2815 0.859295ZM29.4267 23.0107C29.4267 22.8187 29.5434 22.6436 29.7269 22.5684L30.7697 22.1675C34.6078 20.6908 37.1442 17.7619 37.1442 13.5576C37.1442 4.33792 29.6855 0 19.582 0C9.47847 0 0.893127 3.73743 0.893127 15.4183H12.0564C12.0564 9.23574 15.8775 7.75903 19.5236 7.75903C23.1697 7.75903 26.1984 8.88559 26.1984 14.0329C26.1984 19.8484 22.3104 19.9482 19.5904 19.9482H16.3613V26.6559H19.6902C22.8356 26.6559 26.5815 27.8408 26.5815 33.422C26.5815 39.0032 23.1359 40.1552 19.6818 40.1552C16.2277 40.1552 11.6639 37.886 11.6639 31.9284H0C0 38.7368 3.08704 47.9472 19.7071 47.9472C36.3272 47.9472 38.4298 40.4884 38.4298 34.5731C38.4298 28.6579 35.9686 25.0448 29.7861 23.4682C29.5772 23.4183 29.4275 23.2264 29.4275 23.009L29.4267 23.0107Z" fill={color}/></svg>);
 }
 function CimToolbar(){
   const tools=[
@@ -1160,7 +1163,7 @@ function EvAddModal({onAdd,onClose,init}){
   const up=(k,v)=>setF(s=>({...s,[k]:v}));
   return(<div className="fixed inset-0 z-[9998] grid place-items-center bg-black/30 p-4" onClick={onClose}>
     <div className="w-full max-w-lg rounded-xl bg-white shadow-xl" onClick={e=>e.stopPropagation()}>
-      <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><span className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-800"><Plus size={16} className="text-[#CD0947]"/>Ajouter un événement</span><button onClick={onClose}><X size={18} className="text-slate-400"/></button></div>
+      <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><span className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-800"><Plus size={16} className="text-[#0028F0]"/>Ajouter un événement</span><button onClick={onClose}><X size={18} className="text-slate-400"/></button></div>
       <div className="grid grid-cols-2 gap-x-4 gap-y-3 p-4">
         <Field label="Date"><Inp type="date" value={f.date} onChange={e=>up("date",e.target.value)}/></Field>
         <Field label="Type"><Sel value={f.type} onChange={e=>up("type",e.target.value)}>{Object.entries(CTYPES).map(([k,v])=><option key={k} value={k}>{v.l}</option>)}</Sel></Field>
@@ -1174,7 +1177,7 @@ function EvAddModal({onAdd,onClose,init}){
       </div>
       <div className="flex justify-end gap-2 border-t border-slate-100 px-4 py-3">
         <button onClick={onClose} className="rounded-md border border-slate-300 px-4 py-2 text-[12.5px] text-slate-700 hover:bg-slate-100">Annuler</button>
-        <button onClick={()=>onAdd({...f,id:Date.now(),dur:+f.dur,buf:+f.buf})} className="rounded-md bg-[#CD0947] px-4 py-2 text-[12.5px] font-medium text-white hover:opacity-90">Ajouter au planning</button>
+        <button onClick={()=>onAdd({...f,id:Date.now(),dur:+f.dur,buf:+f.buf})} className="rounded-full bg-[#0028F0] px-4 py-2 text-[12.5px] font-medium text-white hover:opacity-90">Ajouter au planning</button>
       </div>
     </div></div>);
 }
@@ -1182,14 +1185,14 @@ function EvBlockModal({onBlock,onClose}){
   const [date,setDate]=useState(ymd(CAL_TODAY));const [motif,setMotif]=useState("Jour férié");
   return(<div className="fixed inset-0 z-[9998] grid place-items-center bg-black/30 p-4" onClick={onClose}>
     <div className="w-full max-w-sm rounded-xl bg-white shadow-xl" onClick={e=>e.stopPropagation()}>
-      <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><span className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-800"><Ban size={16} className="text-[#CD0947]"/>Bloquer une date</span><button onClick={onClose}><X size={18} className="text-slate-400"/></button></div>
+      <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><span className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-800"><Ban size={16} className="text-[#0028F0]"/>Bloquer une date</span><button onClick={onClose}><X size={18} className="text-slate-400"/></button></div>
       <div className="grid gap-3 p-4">
         <Field label="Date"><Inp type="date" value={date} onChange={e=>setDate(e.target.value)}/></Field>
         <Field label="Motif"><Sel value={motif} onChange={e=>setMotif(e.target.value)}><option>Jour férié</option><option>Fermeture cimetière</option><option>Intempéries</option><option>Cérémonie communale</option></Sel></Field>
       </div>
       <div className="flex justify-end gap-2 border-t border-slate-100 px-4 py-3">
         <button onClick={onClose} className="rounded-md border border-slate-300 px-4 py-2 text-[12.5px] text-slate-700 hover:bg-slate-100">Annuler</button>
-        <button onClick={()=>onBlock(date,motif)} className="rounded-md bg-[#CD0947] px-4 py-2 text-[12.5px] font-medium text-white hover:opacity-90">Bloquer</button>
+        <button onClick={()=>onBlock(date,motif)} className="rounded-full bg-[#0028F0] px-4 py-2 text-[12.5px] font-medium text-white hover:opacity-90">Bloquer</button>
       </div>
     </div></div>);
 }
@@ -1230,7 +1233,7 @@ function Calendrier({events:evProp,setEvents:setEvProp}){
   return(<div className="flex h-full flex-col bg-slate-50">
     <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-4 py-2.5">
       <h2 className="mr-2 text-[14px] font-semibold text-slate-800">Agenda des fossoyeurs</h2>
-      <div className="flex overflow-hidden rounded-md border border-slate-300 text-[12px]">{[["mois","Mois"],["semaine","Semaine"],["jour","Jour"]].map(([k,l])=><button key={k} onClick={()=>setView(k)} className={`px-3 py-1.5 ${view===k?"bg-[#CD0947] text-white":"bg-white text-slate-600 hover:bg-slate-50"}`}>{l}</button>)}</div>
+      <div className="flex overflow-hidden rounded-md border border-slate-300 text-[12px]">{[["mois","Mois"],["semaine","Semaine"],["jour","Jour"]].map(([k,l])=><button key={k} onClick={()=>setView(k)} className={`px-3 py-1.5 ${view===k?"bg-[#0028F0] text-white":"bg-white text-slate-600 hover:bg-slate-50"}`}>{l}</button>)}</div>
       <div className="flex items-center gap-1">
         <button onClick={()=>move(-1)} className="grid h-7 w-7 place-items-center rounded-md border border-slate-300 bg-white text-slate-600 hover:bg-slate-50">‹</button>
         <button onClick={()=>setCursor(new Date(2026,5,24))} className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] text-slate-700 hover:bg-slate-50">Aujourd'hui</button>
@@ -1240,7 +1243,7 @@ function Calendrier({events:evProp,setEvents:setEvProp}){
       <div className="ml-auto flex items-center gap-2">
         <Sel value={cimF} onChange={e=>setCimF(e.target.value)}><option>Tous</option>{CAL_CIMS.map(c=><option key={c}>{c}</option>)}</Sel>
         <button onClick={()=>setBlock(true)} className="flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-[12px] text-slate-700 hover:bg-slate-100"><Ban size={14}/>Bloquer</button>
-        <button onClick={()=>setAdd({date:ymd(cursor)})} className="flex items-center gap-1.5 rounded-md bg-[#CD0947] px-3 py-1.5 text-[12px] font-medium text-white hover:opacity-90"><Plus size={14}/>Ajouter</button>
+        <button onClick={()=>setAdd({date:ymd(cursor)})} className="flex items-center gap-1.5 rounded-full bg-[#0028F0] px-3 py-1.5 text-[12px] font-medium text-white hover:opacity-90"><Plus size={14}/>Ajouter</button>
       </div>
     </div>
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-slate-100 bg-white px-4 py-1.5 text-[11px]">
@@ -1255,8 +1258,8 @@ function Calendrier({events:evProp,setEvents:setEvProp}){
           <HoursGutter/>
           <div className="grid flex-1" style={{gridTemplateColumns:"repeat(7,minmax(0,1fr))"}}>
             {wkDays.map((d,i)=>{const k=ymd(d);return(<div key={k} className="border-l border-slate-100">
-              <div className={`flex h-9 flex-col items-center justify-center ${blocked[k]?"bg-red-50":sameDay(d,CAL_TODAY)?"bg-[#CD0947]/5":""}`}>
-                <span className={`text-[12px] font-semibold ${sameDay(d,CAL_TODAY)?"text-[#CD0947]":"text-slate-600"}`}>{FR_D[i]} {d.getDate()}</span></div>
+              <div className={`flex h-9 flex-col items-center justify-center ${blocked[k]?"bg-red-50":sameDay(d,CAL_TODAY)?"bg-[#0028F0]/5":""}`}>
+                <span className={`text-[12px] font-semibold ${sameDay(d,CAL_TODAY)?"text-[#0028F0]":"text-slate-600"}`}>{FR_D[i]} {d.getDate()}</span></div>
               <DayColumnBody dayKey={k} events={evOfDay(k)} blocked={blocked[k]} onAddAt={dk=>setAdd({date:dk})} onPick={pick} conf={conf}/>
             </div>);})}
           </div>
@@ -1282,7 +1285,7 @@ function Calendrier({events:evProp,setEvents:setEvProp}){
         <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-[11px] font-semibold text-slate-400">{FR_D.map(d=><div key={d} className="py-2">{d}</div>)}</div>
         <div className="grid grid-cols-7">{mCells.map((d,i)=>{const k=ymd(d);const inM=d.getMonth()===cursor.getMonth();const evs=evOfDay(k);return(
           <div key={k} onClick={()=>{setCursor(new Date(d));setView("jour");}} className={`min-h-[92px] cursor-pointer border-b border-l border-slate-100 p-1.5 hover:bg-slate-50 ${inM?"":"bg-slate-50/60"}`}>
-            <div className={`mb-1 text-right text-[11px] ${sameDay(d,CAL_TODAY)?"font-bold text-[#CD0947]":inM?"text-slate-500":"text-slate-300"}`}>{blocked[k]&&<span className="float-left text-red-400" title={blocked[k]}>●</span>}{d.getDate()}</div>
+            <div className={`mb-1 text-right text-[11px] ${sameDay(d,CAL_TODAY)?"font-bold text-[#0028F0]":inM?"text-slate-500":"text-slate-300"}`}>{blocked[k]&&<span className="float-left text-red-400" title={blocked[k]}>●</span>}{d.getDate()}</div>
             {evs.slice(0,3).map(e=><div key={e.id} onClick={ev=>{ev.stopPropagation();pick(e);}} className="mb-0.5 truncate rounded px-1 py-0.5 text-[10px] text-white" style={{background:CTYPES[e.type].c}}>{e.start} {e.ref}</div>)}
             {evs.length>3&&<div className="text-[10px] text-slate-400">+{evs.length-3} autre(s)</div>}
           </div>);})}</div>
@@ -1315,7 +1318,7 @@ function Exhumations({onDelib}){
 }
 
 /* ---------- helpers formulaires ---------- */
-const INP="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-[12.5px] outline-none focus:border-[#CD0947]/60";
+const INP="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-[12.5px] outline-none focus:border-[#0028F0]/60";
 const Field=({label,children,full})=>(<label className={`block ${full?"sm:col-span-2 lg:col-span-3":""}`}><span className="mb-1 block text-[11px] font-medium text-slate-500">{label}</span>{children}</label>);
 const Inp=(p)=><input className={INP} {...p}/>;
 const Sel=({children,...p})=><select className={INP} {...p}>{children}</select>;
@@ -1324,11 +1327,11 @@ const Sub=({children})=><h3 className="mb-2 mt-4 border-b border-slate-100 pb-1 
 function FormPage({title,subtitle,icon,children,submitLabel="Enregistrer"}){
   const [done,setDone]=useState(false);
   return(<div className="h-full overflow-y-auto bg-slate-50 p-6"><div className="mx-auto max-w-4xl">
-    <div className="mb-3 flex items-center gap-2.5"><span className="grid h-9 w-9 place-items-center rounded-lg bg-[#CD0947]/10 text-[#CD0947]">{icon}</span>
+    <div className="mb-3 flex items-center gap-2.5"><span className="grid h-9 w-9 place-items-center rounded-full bg-[#0028F0]/10 text-[#0028F0]">{icon}</span>
       <div><h2 className="text-[15px] font-semibold text-slate-800">{title}</h2><p className="text-[12px] text-slate-500">{subtitle}</p></div></div>
     {done&&<div className="mb-3 rounded-md border border-green-200 bg-green-50 p-2.5 text-[12px] text-green-800"><CheckCircle2 size={14} className="mr-1 inline"/>Enregistré (maquette — aucune donnée réellement sauvegardée).</div>}
     <div className="rounded-xl border border-slate-200 bg-white p-5">{children}</div>
-    <div className="mt-3 flex gap-2"><button onClick={()=>{setDone(true);toast("Enregistré");}} className="rounded-md bg-[#CD0947] px-4 py-2 text-[13px] font-medium text-white hover:opacity-90">{submitLabel}</button><button onClick={()=>{setDone(false);toast("Modifications annulées");}} className="rounded-md border border-slate-300 px-4 py-2 text-[13px] text-slate-700 hover:bg-slate-100">Annuler</button></div>
+    <div className="mt-3 flex gap-2"><button onClick={()=>{setDone(true);toast("Enregistré");}} className="rounded-full bg-[#0028F0] px-4 py-2 text-[13px] font-medium text-white hover:opacity-90">{submitLabel}</button><button onClick={()=>{setDone(false);toast("Modifications annulées");}} className="rounded-md border border-slate-300 px-4 py-2 text-[13px] text-slate-700 hover:bg-slate-100">Annuler</button></div>
   </div></div>);
 }
 const Grid3=({children})=><div className="grid gap-x-5 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">{children}</div>;
@@ -1443,8 +1446,8 @@ function SIHLPublicSite(){
 
           <h3 className="mt-6 text-[13px] font-semibold text-slate-800">Hommages & messages</h3>
           <div className="mt-2 flex gap-2">
-            <input value={v} onChange={e=>setV(e.target.value)} placeholder="Laisser un message…" className="flex-1 rounded-full border border-slate-300 px-4 py-2 text-[12.5px] outline-none focus:border-[#CD0947]/50"/>
-            <button onClick={add} className="flex items-center gap-1 rounded-full bg-[#CD0947] px-4 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><Send size={14}/>Publier</button>
+            <input value={v} onChange={e=>setV(e.target.value)} placeholder="Laisser un message…" className="flex-1 rounded-full border border-slate-300 px-4 py-2 text-[12.5px] outline-none focus:border-[#0028F0]/50"/>
+            <button onClick={add} className="flex items-center gap-1 rounded-full bg-[#0028F0] px-4 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><Send size={14}/>Publier</button>
           </div>
           <div className="mt-3 space-y-2">{msgs.map((m,i)=>(<div key={i} className="rounded-lg bg-slate-50 p-3"><div className="flex items-center justify-between"><span className="text-[12.5px] font-medium text-slate-800">{m.n}</span><span className="text-[11px] text-slate-400">{m.d}</span></div><p className="text-[12.5px] text-slate-600">{m.t}</p></div>))}</div>
 
@@ -1464,7 +1467,7 @@ function PatrimoineInventaire({onOpen,goEncode}){
   const list=PLOTS.filter(p=>p.nature==="sihl").map(p=>RECORDS[p.ref]);
   return(<div className="p-6">
     <div className="flex items-center justify-between"><div><h2 className="text-[15px] font-semibold text-slate-800">Inventaire SIHL</h2><p className="text-[12px] text-slate-500">Sépultures d'importance historique locale (Décret GW 06/03/2009).</p></div>
-      <button onClick={goEncode} className="flex items-center gap-1.5 rounded-md bg-[#CD0947] px-3 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><PlusSquare size={15}/>Encoder une SIHL</button></div>
+      <button onClick={goEncode} className="flex items-center gap-1.5 rounded-full bg-[#0028F0] px-3 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><PlusSquare size={15}/>Encoder une SIHL</button></div>
     <div className="mt-4 grid gap-3 md:grid-cols-2">{list.map(r=>(
       <div key={r.ref} className="rounded-xl border border-orange-200 bg-white p-4">
         <div className="flex items-start justify-between"><div><div className="font-mono text-[13px] font-semibold text-slate-900">{r.ref}</div><div className="text-[12.5px] text-slate-700">{r.denom1}</div></div>
@@ -1481,7 +1484,7 @@ function Patrimoine({onOpen}){
   const tabs=[["inv","Inventaire"],["enc","Encoder une SIHL"],["comb","Anciens combattants"],["pub","Page publique"]];
   return(<div className="flex h-full flex-col bg-slate-50">
     <div className="flex gap-1 border-b border-slate-200 bg-white px-4 pt-2 text-[12.5px]">
-      {tabs.map(([k,l])=><button key={k} onClick={()=>setTab(k)} className={`rounded-t-md px-3 py-2 ${tab===k?"border-b-2 border-[#CD0947] font-semibold text-slate-900":"text-slate-500 hover:text-slate-700"}`}>{l}</button>)}
+      {tabs.map(([k,l])=><button key={k} onClick={()=>setTab(k)} className={`rounded-t-md px-3 py-2 ${tab===k?"border-b-2 border-[#0028F0] font-semibold text-slate-900":"text-slate-500 hover:text-slate-700"}`}>{l}</button>)}
     </div>
     <div className="min-h-0 flex-1 overflow-y-auto">
       {tab==="inv"&&<PatrimoineInventaire onOpen={onOpen} goEncode={()=>setTab("enc")}/>}
@@ -1497,7 +1500,7 @@ function CreateEmplacement({onClose}){
   const [done,setDone]=useState(false);
   return(<div className="absolute inset-0 z-20 grid place-items-center bg-black/30 p-4" onClick={onClose}>
     <div className="w-full max-w-lg rounded-xl bg-white shadow-xl" onClick={e=>e.stopPropagation()}>
-      <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><div className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-800"><PlusSquare size={16} className="text-[#CD0947]"/>Créer un emplacement</div><button onClick={onClose}><X size={18} className="text-slate-400"/></button></div>
+      <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><div className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-800"><PlusSquare size={16} className="text-[#0028F0]"/>Créer un emplacement</div><button onClick={onClose}><X size={18} className="text-slate-400"/></button></div>
       {done?<div className="p-6 text-center"><CheckCircle2 size={34} className="mx-auto text-green-600"/><p className="mt-2 text-[13px] text-slate-700">Emplacement créé sur le plan (maquette).</p><button onClick={onClose} className="mt-3 rounded-md bg-slate-800 px-4 py-2 text-[12.5px] text-white">Fermer</button></div>:
       <div className="p-4">
         <div className="mb-3 rounded-md border border-dashed border-slate-300 bg-slate-50 p-3 text-[12px] text-slate-500">Tracez le polygone sur le plan (largeur, longueur ou forme libre), puis encodez la fiche ci-dessous.</div>
@@ -1509,7 +1512,7 @@ function CreateEmplacement({onClose}){
           <Field label="Longueur (m)"><Inp defaultValue="2.10"/></Field><Field label="Largeur (m)"><Inp defaultValue="1.10"/></Field>
           <Field label="Nombre de places"><Inp defaultValue="2"/></Field><Field label="Statut"><Sel><option>Libre</option><option>Octroyée</option></Sel></Field>
         </div>
-        <div className="mt-4 flex gap-2"><button onClick={()=>{setDone(true);toast("Emplacement créé");}} className="rounded-md bg-[#CD0947] px-4 py-2 text-[12.5px] font-medium text-white hover:opacity-90">Créer l'emplacement</button><button onClick={onClose} className="rounded-md border border-slate-300 px-4 py-2 text-[12.5px] text-slate-700">Annuler</button></div>
+        <div className="mt-4 flex gap-2"><button onClick={()=>{setDone(true);toast("Emplacement créé");}} className="rounded-full bg-[#0028F0] px-4 py-2 text-[12.5px] font-medium text-white hover:opacity-90">Créer l'emplacement</button><button onClick={onClose} className="rounded-md border border-slate-300 px-4 py-2 text-[12.5px] text-slate-700">Annuler</button></div>
       </div>}
     </div>
   </div>);
@@ -1534,11 +1537,11 @@ function PortailPublic({onQR}){
           <div className="flex-1"><div className="text-[13.5px] font-medium text-slate-800">{x?.nom}</div>
             <div className="text-[11.5px] text-slate-500">{x?.naissance} – {x?.deces} · {r.cimetiere} · emplacement <span className="font-mono">{r.ref}</span></div></div>
           <button className="flex items-center gap-1 rounded-md bg-slate-800 px-3 py-1.5 text-[12px] text-white hover:bg-slate-700"><MapPin size={13}/>Localiser</button>
-          <button onClick={()=>onQR&&onQR({ref:r.ref,defunt:x?.nom||r.denom1})} className="flex items-center gap-1 rounded-md border border-[#CD0947]/40 px-3 py-1.5 text-[12px] font-medium text-[#CD0947] hover:bg-[#CD0947]/5"><QrCode size={13}/>Plaque QR</button>
+          <button onClick={()=>onQR&&onQR({ref:r.ref,defunt:x?.nom||r.denom1})} className="flex items-center gap-1 rounded-md border border-[#0028F0]/40 px-3 py-1.5 text-[12px] font-medium text-[#0028F0] hover:bg-[#0028F0]/5"><QrCode size={13}/>Plaque QR</button>
         </div>);}):<p className="text-center text-[12px] italic text-slate-400">Aucun résultat.</p>}</div>
-      <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-[#CD0947]/20 bg-[#CD0947]/5 p-4">
-        <div className="flex items-center gap-2 text-[12px] text-slate-700"><Heart size={16} className="text-[#CD0947]"/><span>Créez un <b>mémorial numérique</b> et commandez une plaque QR à poser sur la tombe (partenaire Forever Connected).</span></div>
-        <button onClick={()=>onQR&&onQR({ref:"",defunt:""})} className="flex shrink-0 items-center gap-1.5 rounded-md bg-[#CD0947] px-3.5 py-2 text-[12px] font-medium text-white hover:opacity-90"><ShoppingCart size={14}/>Commander</button>
+      <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-[#0028F0]/20 bg-[#0028F0]/5 p-4">
+        <div className="flex items-center gap-2 text-[12px] text-slate-700"><Heart size={16} className="text-[#0028F0]"/><span>Créez un <b>mémorial numérique</b> et commandez une plaque QR à poser sur la tombe (partenaire Forever Connected).</span></div>
+        <button onClick={()=>onQR&&onQR({ref:"",defunt:""})} className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#0028F0] px-3.5 py-2 text-[12px] font-medium text-white hover:opacity-90"><ShoppingCart size={14}/>Commander</button>
       </div>
       <p className="mt-3 text-center text-[11px] text-slate-400">Données publiques limitées (nom, dates, localisation) · QR menant à la page mémoire pour les sépultures d'importance historique.</p>
     </div>
@@ -1617,9 +1620,9 @@ function NamurMap({cem,field,onOpen,focus,empl,statutByRef,onEmpl}){
     map.on("mousemove",e=>{llRef.current=[e.latlng.lat,e.latlng.lng];setCoord(fmtCoord(coordSysRef.current,e.latlng.lat,e.latlng.lng));});
     const redraw=()=>{const M=measRef.current;if(M.layer){map.removeLayer(M.layer);}if(!M.pts.length){M.layer=null;return;}
       const g=L.layerGroup();
-      if(M.mode==="dist"){L.polyline(M.pts,{color:"#CD0947",weight:3}).addTo(g);let d=0;for(let i=1;i<M.pts.length;i++)d+=map.distance(M.pts[i-1],M.pts[i]);setMRes("Distance : "+fmtD(d));}
-      else{L.polygon(M.pts,{color:"#CD0947",weight:2,fillColor:"#CD0947",fillOpacity:.15}).addTo(g);setMRes("Surface : "+(M.pts.length<3?"≥ 3 points requis":fmtA(polyArea(M.pts))));}
-      M.pts.forEach(pt=>L.circleMarker(pt,{radius:3,color:"#CD0947",fillColor:"#fff",fillOpacity:1,weight:2}).addTo(g));
+      if(M.mode==="dist"){L.polyline(M.pts,{color:"#0028F0",weight:3}).addTo(g);let d=0;for(let i=1;i<M.pts.length;i++)d+=map.distance(M.pts[i-1],M.pts[i]);setMRes("Distance : "+fmtD(d));}
+      else{L.polygon(M.pts,{color:"#0028F0",weight:2,fillColor:"#0028F0",fillOpacity:.15}).addTo(g);setMRes("Surface : "+(M.pts.length<3?"≥ 3 points requis":fmtA(polyArea(M.pts))));}
+      M.pts.forEach(pt=>L.circleMarker(pt,{radius:3,color:"#0028F0",fillColor:"#fff",fillOpacity:1,weight:2}).addTo(g));
       g.addTo(map);M.layer=g;};
     map.on("click",e=>{const M=measRef.current;if(!M.mode)return;M.pts.push(e.latlng);redraw();});
     map.on("dblclick",e=>{const M=measRef.current;if(M.mode){L.DomEvent.stop(e);M.mode=null;setMMode(null);map.doubleClickZoom.enable();}});
@@ -1636,7 +1639,7 @@ function NamurMap({cem,field,onOpen,focus,empl,statutByRef,onEmpl}){
           style:f=>{const v=(f.properties&&(f.properties[field]??f.properties.type))||"—";seen[v]=colorFor(v);return {color:"#1f2937",weight:.5,fillColor:colorFor(v),fillOpacity:.82};},
           onEachFeature:(f,l)=>{const p=f.properties||{};
             l.bindTooltip(`${p.type||"Emplacement"} — carré ${p.carre||"—"} · n° ${p.numero||"—"}`,{sticky:true});
-            l.on("mouseover",()=>{try{l.setStyle({weight:2.5,color:"#CD0947"});}catch(e){}});
+            l.on("mouseover",()=>{try{l.setStyle({weight:2.5,color:"#0028F0"});}catch(e){}});
             l.on("mouseout",()=>{try{l.setStyle({weight:.5,color:"#1f2937"});}catch(e){}});
             l.on("click",()=>{if(measRef.current.mode)return;onOpen&&onOpen(p);});}
         }).addTo(map);
@@ -1667,17 +1670,17 @@ function NamurMap({cem,field,onOpen,focus,empl,statutByRef,onEmpl}){
       style:base,
       onEachFeature:(f,lyr)=>{const ref=f.properties&&f.properties.e_emplacement; if(!ref)return;
         lyr.bindTooltip(ref,{sticky:true});
-        lyr.on("mouseover",()=>{if(lyr!==selLayerRef.current)lyr.setStyle({weight:1.4,color:"#CD0947"});});
+        lyr.on("mouseover",()=>{if(lyr!==selLayerRef.current)lyr.setStyle({weight:1.4,color:"#0028F0"});});
         lyr.on("mouseout",()=>{if(lyr!==selLayerRef.current)lyr.setStyle(base(f));});
         lyr.on("click",()=>{
           if(selLayerRef.current&&selLayerRef.current!==lyr&&selLayerRef.current.setStyle){const pf=selLayerRef.current.feature;selLayerRef.current.setStyle(base(pf));}
-          lyr.setStyle({weight:3.5,color:"#CD0947",fillOpacity:.9}); if(lyr.bringToFront)lyr.bringToFront();
+          lyr.setStyle({weight:3.5,color:"#0028F0",fillOpacity:.9}); if(lyr.bringToFront)lyr.bringToFront();
           selLayerRef.current=lyr;
           const st=(statutByRef||{})[ref]; const stl=(STATUTS[st]||{label:"Libre / sans concession"}).label;
           const el=document.createElement("div"); el.style.font="12px Inter,system-ui,sans-serif";
           el.innerHTML='<div style="font-weight:600;margin-bottom:1px">'+ref+'</div><div style="color:#64748b;margin-bottom:6px">'+stl+'</div>';
           const b=document.createElement("button"); b.textContent="Ouvrir la fiche";
-          b.style.cssText="background:#CD0947;color:#fff;border:0;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer";
+          b.style.cssText="background:#0028F0;color:#fff;border:0;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer";
           b.onclick=()=>onEmpl&&onEmpl(ref); el.appendChild(b);
           lyr.bindPopup(el).openPopup();
         });
@@ -1690,13 +1693,13 @@ function NamurMap({cem,field,onOpen,focus,empl,statutByRef,onEmpl}){
     <div ref={elRef} className="h-full w-full" style={{background:"#dfe7da"}}/>
     <div className="absolute left-2 top-2 z-[500] flex items-center gap-1 rounded-md border border-slate-200 bg-white/95 p-1 text-[11px] shadow">
       <Ruler size={13} className="ml-1 text-slate-400"/>
-      <button onClick={()=>startMeasure("dist")} className={`rounded px-2 py-1 ${mMode==="dist"?"bg-[#CD0947] text-white":"text-slate-600 hover:bg-slate-100"}`}>Distance</button>
-      <button onClick={()=>startMeasure("surf")} className={`rounded px-2 py-1 ${mMode==="surf"?"bg-[#CD0947] text-white":"text-slate-600 hover:bg-slate-100"}`}>Surface</button>
+      <button onClick={()=>startMeasure("dist")} className={`rounded px-2 py-1 ${mMode==="dist"?"bg-[#0028F0] text-white":"text-slate-600 hover:bg-slate-100"}`}>Distance</button>
+      <button onClick={()=>startMeasure("surf")} className={`rounded px-2 py-1 ${mMode==="surf"?"bg-[#0028F0] text-white":"text-slate-600 hover:bg-slate-100"}`}>Surface</button>
       <button onClick={clearMeasure} className="rounded px-2 py-1 text-slate-500 hover:bg-slate-100">Effacer</button>
       <span className="mx-0.5 h-4 w-px bg-slate-200"/>
       <button onClick={()=>setWarOn(v=>!v)} className={`rounded px-2 py-1 ${warOn?"bg-[#7A271A] text-white":"text-slate-600 hover:bg-slate-100"}`}>⚔ Pelouses d'honneur / carrés militaires</button>
     </div>
-    {mRes&&<div className="absolute left-2 top-11 z-[500] rounded-md bg-[#CD0947] px-2.5 py-1 text-[11.5px] font-medium text-white shadow">{mRes}</div>}
+    {mRes&&<div className="absolute left-2 top-11 z-[500] rounded-full bg-[#0028F0] px-2.5 py-1 text-[11.5px] font-medium text-white shadow">{mRes}</div>}
     {status==="loading"&&<Badge>Chargement des emplacements — open data Ville de Namur…</Badge>}
     {status==="error"&&<Badge tone="red">Connecte Internet pour charger la carte open data de Namur.</Badge>}
     {status==="empty"&&<Badge tone="amber">Aucun emplacement publié pour « {cem&&cem.nom} ».</Badge>}
@@ -1705,7 +1708,7 @@ function NamurMap({cem,field,onOpen,focus,empl,statutByRef,onEmpl}){
     <div className="absolute bottom-1 left-2 z-[500] flex items-center gap-1 rounded bg-white/90 px-1.5 py-0.5 text-[10px] shadow backdrop-blur">
       <span className="text-slate-400">Coord.</span>
       {[["wgs","WGS84"],["dms","DMS"],["l72","Lambert 72"],["l08","Lambert 2008"]].map(([k,l])=>
-        <button key={k} onClick={()=>setCoordSys(k)} className={`rounded px-1 ${coordSys===k?"bg-[#CD0947] text-white":"text-slate-500 hover:bg-slate-100"}`}>{l}</button>)}
+        <button key={k} onClick={()=>setCoordSys(k)} className={`rounded px-1 ${coordSys===k?"bg-[#0028F0] text-white":"text-slate-500 hover:bg-slate-100"}`}>{l}</button>)}
     </div>
     {legend.length>0&&<div className="absolute bottom-7 left-2 z-[500] max-h-60 w-48 overflow-auto rounded-lg border border-slate-200 bg-white/95 p-2 text-[11px] shadow">
       <div className="mb-1 font-semibold text-slate-600">Thématique : {field}</div>
@@ -1737,8 +1740,8 @@ function PortailPublicNamur(){
       <p className="text-[12px] text-slate-500">Données officielles · open data Ville de Namur (mises à jour quotidiennement)</p>
       <div className="relative mx-auto mt-3 flex max-w-md gap-2">
         <div className="relative flex-1"><Search size={15} className="pointer-events-none absolute left-3 top-2.5 text-slate-400"/>
-          <input value={q} onChange={e=>setQ(e.target.value)} onKeyDown={e=>e.key==="Enter"&&go()} placeholder="Nom du défunt…" className="w-full rounded-full border border-slate-300 py-2 pl-9 pr-3 text-[13px] outline-none focus:border-[#CD0947]/50"/></div>
-        <button onClick={go} className="rounded-full bg-[#CD0947] px-4 py-2 text-[12.5px] font-medium text-white hover:opacity-90">Rechercher</button>
+          <input value={q} onChange={e=>setQ(e.target.value)} onKeyDown={e=>e.key==="Enter"&&go()} placeholder="Nom du défunt…" className="w-full rounded-full border border-slate-300 py-2 pl-9 pr-3 text-[13px] outline-none focus:border-[#0028F0]/50"/></div>
+        <button onClick={go} className="rounded-full bg-[#0028F0] px-4 py-2 text-[12.5px] font-medium text-white hover:opacity-90">Rechercher</button>
       </div>
     </div>
     <StatusLine st={st} empty="Aucun défunt trouvé dans l'open data de Namur."/>
@@ -1805,7 +1808,7 @@ function SihlFicheModal({f,onClose}){
           <div className="mt-3 space-y-1 text-[12px] text-slate-600">
             {cim&&<div><span className="text-slate-400">Cimetière :</span> {cim}</div>}
             {empl&&<div><span className="text-slate-400">Emplacement :</span> <span className="font-mono">{empl}</span></div>}
-            {lien&&<a href={target} target="_blank" rel="noreferrer" className="inline-block text-[#CD0947] hover:underline">Ouvrir la page dédiée ↗</a>}
+            {lien&&<a href={target} target="_blank" rel="noreferrer" className="inline-block text-[#0028F0] hover:underline">Ouvrir la page dédiée ↗</a>}
           </div>
         </div>
         <div className="flex flex-col items-center justify-start rounded-lg border border-slate-200 bg-slate-50 p-3">
@@ -1827,7 +1830,7 @@ function ConcessionsNamur({cem}){
       <StatusLine st={st} empty="Aucun emplacement publié pour ce cimetière."/>
       {st==="ok"&&<table className="w-full border-collapse text-[12px]"><thead><tr className="border-b border-slate-200 text-left text-[10.5px] uppercase tracking-wide text-slate-400">
         {["Emplacement","Type","Type spécifique","Carré","Rangée","N°"].map(h=><th key={h} className="px-2 py-2">{h}</th>)}</tr></thead>
-        <tbody>{recs.map((f,i)=>(<tr key={i} onClick={()=>setSel(f)} className={`cursor-pointer border-b border-slate-100 hover:bg-slate-50 ${sel===f?"bg-[#CD0947]/5":""}`}>
+        <tbody>{recs.map((f,i)=>(<tr key={i} onClick={()=>setSel(f)} className={`cursor-pointer border-b border-slate-100 hover:bg-slate-50 ${sel===f?"bg-[#0028F0]/5":""}`}>
           <td className="px-2 py-1.5 font-mono font-medium text-slate-800">{pf(f,["emplacement","empl_nom","numero"])}</td>
           <td className="px-2 py-1.5">{pf(f,["type"])}</td><td className="px-2 py-1.5 text-slate-600">{pf(f,["type_specifique"])}</td>
           <td className="px-2 py-1.5 font-mono text-slate-500">{pf(f,["carre"])}</td><td className="px-2 py-1.5 font-mono text-slate-500">{pf(f,["rangee"])}</td><td className="px-2 py-1.5 font-mono text-slate-500">{pf(f,["numero"])}</td>
@@ -1933,7 +1936,7 @@ function FilterBar({val,setVal,results,onLocate,onReset}){
     <button onClick={()=>setOpen(!open)} className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400"><Filter size={13}/>Filtres & recherche {open?<ChevronDown size={13}/>:<ChevronRight size={13}/>}</button>
     {open&&<div className="flex flex-wrap items-center gap-2">
       <FilterFields val={val} setVal={setVal} onEnter={()=>setShowRes(true)}/>
-      <button onClick={()=>setShowRes(true)} className="flex items-center gap-1 rounded-md bg-[#CD0947] px-3 py-1.5 text-[11.5px] font-medium text-white hover:opacity-90"><Search size={13}/>Rechercher ({results.length})</button>
+      <button onClick={()=>setShowRes(true)} className="flex items-center gap-1 rounded-full bg-[#0028F0] px-3 py-1.5 text-[11.5px] font-medium text-white hover:opacity-90"><Search size={13}/>Rechercher ({results.length})</button>
       <button onClick={()=>{onReset();setShowRes(false);}} className="flex items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-[11.5px] text-slate-600 hover:bg-slate-100">Réinitialiser</button>
       {showRes&&<div className="relative">
         <div className="absolute right-0 top-1 z-[1000] max-h-72 w-80 overflow-auto rounded-lg border border-slate-200 bg-white shadow-xl">
@@ -1962,7 +1965,7 @@ function LayerTree({thematique,setThematique,onCreate}){
       <Head label="Thématiques" bold/>
       <div className="border-b border-slate-100 px-3 py-2">
         <div className="mb-1.5 flex items-center gap-2 text-slate-600"><Palette size={13} className="text-slate-400"/>Colorer par</div>
-        <select value={thematique} onChange={e=>setThematique(e.target.value)} className="w-full rounded-md border border-slate-300 px-2 py-1.5 text-[12px] outline-none focus:border-[#CD0947]/50">
+        <select value={thematique} onChange={e=>setThematique(e.target.value)} className="w-full rounded-md border border-slate-300 px-2 py-1.5 text-[12px] outline-none focus:border-[#0028F0]/50">
           <option value="nature">Natures</option><option value="statut">États</option><option value="echeance">Échéances</option><option value="duree">Durées</option>
         </select>
       </div>
@@ -1973,7 +1976,7 @@ function LayerTree({thematique,setThematique,onCreate}){
       <Head label="Namur"/>
     </div>
     <div className="border-t border-slate-100 p-3">
-      <button onClick={onCreate} className="flex w-full items-center justify-center gap-1.5 rounded-md bg-[#CD0947] py-2 text-[12px] font-medium text-white hover:opacity-90"><PlusSquare size={14}/>Créer un emplacement</button>
+      <button onClick={onCreate} className="flex w-full items-center justify-center gap-1.5 rounded-full bg-[#0028F0] py-2 text-[12px] font-medium text-white hover:opacity-90"><PlusSquare size={14}/>Créer un emplacement</button>
     </div>
   </div>);
 }
@@ -2005,7 +2008,7 @@ function DocPreview({doc}){
         <div className="text-center"><div className="mb-6 text-[11px] text-slate-400">Par le Collège,</div><div className="border-t border-slate-300 px-8 pt-1 text-[11px] text-slate-500">Le Directeur général</div></div>
       </div>
     </div>
-    <div className="mt-3 flex gap-2"><button onClick={()=>{const ok=genPdf(doc.nom,doc.base,DOC_BODIES[doc.k]||["Document généré depuis le dossier."],doc.k+".pdf");toast(ok?"PDF généré et téléchargé":"Aperçu PDF indisponible");}} className="flex items-center gap-1.5 rounded-md bg-[#CD0947] px-4 py-2 text-[13px] font-medium text-white hover:opacity-90"><FileCheck2 size={15}/>Générer le PDF</button><button onClick={()=>{toast("Impression…");window.print();}} className="flex items-center gap-1.5 rounded-md border border-slate-300 px-4 py-2 text-[13px] text-slate-700 hover:bg-slate-100"><Printer size={15}/>Imprimer</button></div>
+    <div className="mt-3 flex gap-2"><button onClick={()=>{const ok=genPdf(doc.nom,doc.base,DOC_BODIES[doc.k]||["Document généré depuis le dossier."],doc.k+".pdf");toast(ok?"PDF généré et téléchargé":"Aperçu PDF indisponible");}} className="flex items-center gap-1.5 rounded-full bg-[#0028F0] px-4 py-2 text-[13px] font-medium text-white hover:opacity-90"><FileCheck2 size={15}/>Générer le PDF</button><button onClick={()=>{toast("Impression…");window.print();}} className="flex items-center gap-1.5 rounded-md border border-slate-300 px-4 py-2 text-[13px] text-slate-700 hover:bg-slate-100"><Printer size={15}/>Imprimer</button></div>
   </div>);
 }
 /* ---------- modèles à champs de fusion ---------- */
@@ -2072,14 +2075,14 @@ function Documents({records}){
     <div className="w-72 shrink-0 overflow-y-auto border-r border-slate-200 bg-white p-3">
       <h2 className="px-1 text-[14px] font-semibold text-slate-800">Documents & modèles</h2>
       <p className="mb-2 px-1 text-[11px] text-slate-500">Actes à champs de fusion, générés depuis la base.</p>
-      {DOC_TYPES.map(d=>(<button key={d.k} onClick={()=>setSel(d.k)} className={`mb-1 flex w-full items-center gap-2.5 rounded-md border p-2.5 text-left ${sel===d.k?"border-[#CD0947] bg-[#CD0947]/5":"border-slate-200 hover:bg-slate-50"}`}>
+      {DOC_TYPES.map(d=>(<button key={d.k} onClick={()=>setSel(d.k)} className={`mb-1 flex w-full items-center gap-2.5 rounded-md border p-2.5 text-left ${sel===d.k?"border-[#0028F0] bg-[#0028F0]/5":"border-slate-200 hover:bg-slate-50"}`}>
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-white" style={{background:d.c}}><FileText size={15}/></span>
         <span><span className="block text-[12.5px] font-medium text-slate-800">{d.nom}</span><span className="block text-[10.5px] text-slate-400">{d.base}</span></span></button>))}
     </div>
     <div className="flex min-w-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-4 py-2">
         <span className="text-[11px] text-slate-500">Fusionner depuis :</span>
-        <select value={recRef} onChange={e=>setRecRef(e.target.value)} className="max-w-[280px] rounded-md border border-slate-300 px-2 py-1.5 text-[12px] outline-none focus:border-[#CD0947]/50">
+        <select value={recRef} onChange={e=>setRecRef(e.target.value)} className="max-w-[280px] rounded-md border border-slate-300 px-2 py-1.5 text-[12px] outline-none focus:border-[#0028F0]/50">
           {refs.slice(0,300).map(r=>{const rc=records[r];return <option key={r} value={r}>{r} — {rc&&rc.denom1}</option>;})}
         </select>
         <div className="ml-auto flex gap-2">
@@ -2091,14 +2094,14 @@ function Documents({records}){
         {editing?<>
           <div className="mb-2 rounded-lg border border-slate-200 bg-white p-2.5">
             <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Champs de fusion — cliquer pour insérer</div>
-            <div className="flex flex-wrap gap-1.5">{MERGE_FIELDS.map(([tag,label])=><button key={tag} onClick={()=>insert(tag)} title={label} className="rounded border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[11px] text-[#CD0947] hover:bg-[#CD0947]/10">{tag}</button>)}</div>
+            <div className="flex flex-wrap gap-1.5">{MERGE_FIELDS.map(([tag,label])=><button key={tag} onClick={()=>insert(tag)} title={label} className="rounded border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[11px] text-[#0028F0] hover:bg-[#0028F0]/10">{tag}</button>)}</div>
           </div>
-          <textarea ref={taRef} value={tpl} onChange={e=>setTpls(t=>({...t,[sel]:e.target.value}))} className="h-72 w-full rounded-lg border border-slate-300 p-3 font-mono text-[12.5px] leading-relaxed outline-none focus:border-[#CD0947]/50"/>
+          <textarea ref={taRef} value={tpl} onChange={e=>setTpls(t=>({...t,[sel]:e.target.value}))} className="h-72 w-full rounded-lg border border-slate-300 p-3 font-mono text-[12.5px] leading-relaxed outline-none focus:border-[#0028F0]/50"/>
           <p className="mt-1.5 text-[11px] text-slate-400">Tapez du texte libre + insérez des champs comme <span className="font-mono">{"{{defunt.nom}}"}</span>. L'aperçu les remplace par les données de la concession choisie.</p>
         </>:<>
           <DocPaper doc={cur} paragraphs={paragraphs}/>
           <div className="mt-3 flex gap-2">
-            <button onClick={()=>{const ok=genPdf(cur.nom,cur.base,paragraphs,cur.k+".pdf");toast(ok?"PDF fusionné généré et téléchargé":"Aperçu PDF indisponible");}} className="flex items-center gap-1.5 rounded-md bg-[#CD0947] px-4 py-2 text-[13px] font-medium text-white hover:opacity-90"><FileCheck2 size={15}/>Générer le PDF</button>
+            <button onClick={()=>{const ok=genPdf(cur.nom,cur.base,paragraphs,cur.k+".pdf");toast(ok?"PDF fusionné généré et téléchargé":"Aperçu PDF indisponible");}} className="flex items-center gap-1.5 rounded-full bg-[#0028F0] px-4 py-2 text-[13px] font-medium text-white hover:opacity-90"><FileCheck2 size={15}/>Générer le PDF</button>
             <button onClick={()=>{toast("Impression…");window.print();}} className="flex items-center gap-1.5 rounded-md border border-slate-300 px-4 py-2 text-[13px] text-slate-700 hover:bg-slate-100"><Printer size={15}/>Imprimer</button>
           </div>
         </>}
@@ -2184,7 +2187,7 @@ function EditDossierModal({rec,onSave,onClose}){
   const up=(k,v)=>setF(s=>({...s,[k]:v}));
   return(<div className="fixed inset-0 z-[9998] grid place-items-center bg-black/30 p-4" onClick={onClose}>
     <div className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl" onClick={e=>e.stopPropagation()}>
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-4 py-3"><span className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-800"><SquarePen size={16} className="text-[#CD0947]"/>Modifier le dossier — {rec.ref}</span><button onClick={onClose}><X size={18} className="text-slate-400"/></button></div>
+      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-4 py-3"><span className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-800"><SquarePen size={16} className="text-[#0028F0]"/>Modifier le dossier — {rec.ref}</span><button onClick={onClose}><X size={18} className="text-slate-400"/></button></div>
       <div className="p-4">
         <Sub>Informations générales</Sub><Grid3>
           <Field label="Dénomination (1)"><Inp value={f.denom1} onChange={e=>up("denom1",e.target.value)}/></Field>
@@ -2222,7 +2225,7 @@ function EditDossierModal({rec,onSave,onClose}){
       </div>
       <div className="sticky bottom-0 flex justify-end gap-2 border-t border-slate-100 bg-white px-4 py-3">
         <button onClick={onClose} className="rounded-md border border-slate-300 px-4 py-2 text-[12.5px] text-slate-700 hover:bg-slate-100">Annuler</button>
-        <button onClick={()=>onSave(f)} className="rounded-md bg-[#CD0947] px-4 py-2 text-[12.5px] font-medium text-white hover:opacity-90">Enregistrer</button>
+        <button onClick={()=>onSave(f)} className="rounded-full bg-[#0028F0] px-4 py-2 text-[12.5px] font-medium text-white hover:opacity-90">Enregistrer</button>
       </div>
     </div></div>);
 }
@@ -2261,7 +2264,7 @@ function RepriseImport({onImport}){
     <h2 className="text-[15px] font-semibold text-slate-800">Reprise — import depuis SAPHIR</h2>
     <p className="mb-3 text-[12px] text-slate-500">Chargez l'export de reprise (<span className="font-mono">cimsystem_import.json</span> produit par la moulinette) ou directement un <span className="font-mono">CM_CONCESSION.csv</span> (auto‑mappé). Aperçu avant import.</p>
     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white p-4">
-      <label className="flex cursor-pointer items-center gap-2 rounded-md bg-[#CD0947] px-3.5 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><Upload size={15}/>Choisir un fichier (.json / .csv)<input type="file" accept=".json,.csv" className="hidden" onChange={onFile}/></label>
+      <label className="flex cursor-pointer items-center gap-2 rounded-full bg-[#0028F0] px-3.5 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><Upload size={15}/>Choisir un fichier (.json / .csv)<input type="file" accept=".json,.csv" className="hidden" onChange={onFile}/></label>
       <button onClick={()=>{setRecs(SAMPLE_IMPORT);setSrc("Jeu d'exemple SAPHIR (3 concessions)");setErr("");}} className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-[12.5px] text-slate-700 hover:bg-slate-100">Charger l'exemple</button>
       {src&&<span className="text-[11.5px] text-slate-500">Source : {src} · <b>{recs.length}</b> concession(s) détectée(s)</span>}
     </div>
@@ -2279,7 +2282,7 @@ function RepriseImport({onImport}){
             <td className="px-3 py-1.5 font-mono text-slate-500">{r.octroi}</td><td className="px-3 py-1.5 font-mono text-slate-500">{r.expiration}</td></tr>);})}</tbody></table>
       </div>
       <div className="mt-3 flex items-center gap-3">
-        <button onClick={()=>onImport(recs)} className="flex items-center gap-1.5 rounded-md bg-[#CD0947] px-4 py-2 text-[13px] font-medium text-white hover:opacity-90"><FilePlus size={15}/>Importer {recs.length} concession(s)</button>
+        <button onClick={()=>onImport(recs)} className="flex items-center gap-1.5 rounded-full bg-[#0028F0] px-4 py-2 text-[13px] font-medium text-white hover:opacity-90"><FilePlus size={15}/>Importer {recs.length} concession(s)</button>
         <span className="text-[11px] text-slate-400">Les concessions importées rejoignent le module Concessions (maquette : en mémoire).</span>
       </div>
     </>}
@@ -2301,7 +2304,7 @@ const PF_STEPS=["Conditions","Défunt","Constat","Funérailles","Déclarant","Po
 function Stepper({step,setStep}){
   return(<div className="flex flex-wrap items-center gap-x-1 gap-y-1 border-b border-slate-200 bg-white px-4 py-2 text-[12px]">
     {PF_STEPS.map((s,i)=>(<button key={s} onClick={()=>setStep(i)} className="flex items-center gap-1.5">
-      <span className={`grid h-5 w-5 place-items-center rounded-full text-[10px] font-semibold ${i===step?"bg-[#CD0947] text-white":i<step?"bg-green-500 text-white":"bg-slate-200 text-slate-500"}`}>{i<step?"✓":i+1}</span>
+      <span className={`grid h-5 w-5 place-items-center rounded-full text-[10px] font-semibold ${i===step?"bg-[#0028F0] text-white":i<step?"bg-green-500 text-white":"bg-slate-200 text-slate-500"}`}>{i<step?"✓":i+1}</span>
       <span className={i===step?"font-semibold text-slate-800":"text-slate-500"}>{s}</span>
       {i<PF_STEPS.length-1&&<span className="mx-1 text-slate-300">───</span>}</button>))}
   </div>);
@@ -2397,8 +2400,8 @@ function PFWizard({onSend}){
       <button onClick={prev} disabled={step===0} className="rounded-md px-3 py-1.5 text-[12.5px] text-slate-600 hover:bg-slate-100 disabled:opacity-40">Précédent</button>
       <div className="flex gap-2">
         <button onClick={()=>toast("Brouillon enregistré")} className="rounded-md border border-slate-300 px-3.5 py-1.5 text-[12.5px] text-slate-700 hover:bg-slate-100">Enregistrer brouillon</button>
-        {step<PF_STEPS.length-1?<button onClick={next} className="rounded-md bg-[#CD0947] px-4 py-1.5 text-[12.5px] font-medium text-white hover:opacity-90">Suivant</button>
-          :<button onClick={send} className="rounded-md bg-[#CD0947] px-4 py-1.5 text-[12.5px] font-medium text-white hover:opacity-90">Envoyer à la commune</button>}
+        {step<PF_STEPS.length-1?<button onClick={next} className="rounded-full bg-[#0028F0] px-4 py-1.5 text-[12.5px] font-medium text-white hover:opacity-90">Suivant</button>
+          :<button onClick={send} className="rounded-full bg-[#0028F0] px-4 py-1.5 text-[12.5px] font-medium text-white hover:opacity-90">Envoyer à la commune</button>}
       </div>
     </div>
   </div>);
@@ -2480,23 +2483,23 @@ function ReviewDeclaration({d,onBack,onStatut,onAddEvent,events=[],onAddInvoice,
               <button onClick={transport} className="flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[11.5px] text-slate-700 hover:bg-slate-100"><FileText size={13}/>Autorisation transport</button>
               <button onClick={facture} className="flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[11.5px] text-slate-700 hover:bg-slate-100"><Receipt size={13}/>Facture {total.toLocaleString("fr-BE")} €{invoiced&&" ✓"}</button>
             </div>
-            <button onClick={plan} disabled={planned} className="flex w-full items-center justify-center gap-1.5 rounded-md bg-[#CD0947] px-3 py-1.5 text-[12px] font-medium text-white hover:opacity-90 disabled:opacity-50"><CalendarDays size={14}/>{planned?"Inscrit à l'agenda ✓":"Inscrire aux funérailles (agenda)"}</button>
+            <button onClick={plan} disabled={planned} className="flex w-full items-center justify-center gap-1.5 rounded-full bg-[#0028F0] px-3 py-1.5 text-[12px] font-medium text-white hover:opacity-90 disabled:opacity-50"><CalendarDays size={14}/>{planned?"Inscrit à l'agenda ✓":"Inscrire aux funérailles (agenda)"}</button>
           </div>}
         </div>
       </div>
 
       <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
-        <div className="mb-2 flex items-center gap-2 text-[12px] font-semibold text-slate-700"><Mail size={15} className="text-[#CD0947]"/>Échanges avec les pompes funèbres</div>
+        <div className="mb-2 flex items-center gap-2 text-[12px] font-semibold text-slate-700"><Mail size={15} className="text-[#0028F0]"/>Échanges avec les pompes funèbres</div>
         <div className="mb-3 space-y-2">
           {thread.length===0&&<p className="text-[11.5px] italic text-slate-400">Aucun échange. Utilisez « Demande complément » ou le champ ci‑dessous pour écrire à l'entreprise.</p>}
           {thread.map((m,i)=>(<div key={i} className={`flex ${m.sender==="Commune"?"justify-end":"justify-start"}`}>
-            <div className={`max-w-[75%] rounded-lg px-3 py-1.5 text-[12px] ${m.sender==="Commune"?"bg-[#CD0947]/10 text-slate-800":"bg-slate-100 text-slate-700"}`}>
+            <div className={`max-w-[75%] rounded-lg px-3 py-1.5 text-[12px] ${m.sender==="Commune"?"bg-[#0028F0]/10 text-slate-800":"bg-slate-100 text-slate-700"}`}>
               <div className="mb-0.5 text-[10px] font-medium text-slate-400">{m.sender} · {m.date}</div>{m.texte}</div>
           </div>))}
         </div>
         <div className="flex items-center gap-2">
-          <input value={msg} onChange={e=>setMsg(e.target.value)} onKeyDown={e=>e.key==="Enter"&&send("Commune")} placeholder="Message au déclarant (commune)…" className="flex-1 rounded-md border border-slate-300 px-2.5 py-1.5 text-[12px] outline-none focus:border-[#CD0947]/50"/>
-          <button onClick={()=>send("Commune")} className="rounded-md bg-[#CD0947] px-3 py-1.5 text-[12px] font-medium text-white hover:opacity-90">Envoyer</button>
+          <input value={msg} onChange={e=>setMsg(e.target.value)} onKeyDown={e=>e.key==="Enter"&&send("Commune")} placeholder="Message au déclarant (commune)…" className="flex-1 rounded-md border border-slate-300 px-2.5 py-1.5 text-[12px] outline-none focus:border-[#0028F0]/50"/>
+          <button onClick={()=>send("Commune")} className="rounded-full bg-[#0028F0] px-3 py-1.5 text-[12px] font-medium text-white hover:opacity-90">Envoyer</button>
           <button onClick={()=>send("PF")} className="rounded-md border border-slate-300 px-3 py-1.5 text-[12px] text-slate-600 hover:bg-slate-100" title="Simuler une réponse de l'entreprise">Réponse PF (démo)</button>
         </div>
       </div>
@@ -2512,8 +2515,8 @@ function DecesModule({onAddEvent,events=[],onAddInvoice}){
   const open=decls.find(d=>d.id===openId);
   return(<div className="flex h-full flex-col">
     <div className="flex gap-1 border-b border-slate-200 bg-white px-4 pt-2 text-[12.5px]">
-      <button onClick={()=>{setTab("gestion");setOpenId(null);}} className={`rounded-t-md px-3 py-2 ${tab==="gestion"?"border-b-2 border-[#CD0947] font-semibold text-slate-900":"text-slate-500 hover:text-slate-700"}`}>Déclarations reçues (commune)</button>
-      <button onClick={()=>setTab("wizard")} className={`rounded-t-md px-3 py-2 ${tab==="wizard"?"border-b-2 border-[#CD0947] font-semibold text-slate-900":"text-slate-500 hover:text-slate-700"}`}>+ Nouvelle déclaration (PF)</button>
+      <button onClick={()=>{setTab("gestion");setOpenId(null);}} className={`rounded-t-md px-3 py-2 ${tab==="gestion"?"border-b-2 border-[#0028F0] font-semibold text-slate-900":"text-slate-500 hover:text-slate-700"}`}>Déclarations reçues (commune)</button>
+      <button onClick={()=>setTab("wizard")} className={`rounded-t-md px-3 py-2 ${tab==="wizard"?"border-b-2 border-[#0028F0] font-semibold text-slate-900":"text-slate-500 hover:text-slate-700"}`}>+ Nouvelle déclaration (PF)</button>
     </div>
     <div className="min-h-0 flex-1">
       {tab==="wizard"&&<PFWizard onSend={d=>{setDecls(ds=>[d,...ds]);setTab("gestion");toast("Déclaration envoyée à la commune");envoyerDeclaration({defuntNom:((d.defunt&&(d.defunt.nom+" "+(d.defunt.prenom||"")))||"").trim(),defuntDeces:d.defunt&&d.defunt.dateDeces,operateurPF:typeof d.pf==="string"?d.pf:((d.pf&&d.pf.nom)||""),typeCeremonie:d.funerailles&&d.funerailles.mode,cimetiere:d.funerailles&&d.funerailles.cimetiere,dateSouhaitee:d.funerailles&&d.funerailles.date,statut:"recue"});}}/>}
@@ -2574,7 +2577,7 @@ function PrintMapModal({plots,colorOf,cem,onClose}){
   };
   return(<div className="fixed inset-0 z-[9998] grid place-items-center bg-black/30 p-4" onClick={onClose}>
     <div className="w-full max-w-md rounded-xl bg-white shadow-xl" onClick={e=>e.stopPropagation()}>
-      <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><span className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-800"><Printer size={16} className="text-[#CD0947]"/>Imprimer le plan</span><button onClick={onClose}><X size={18} className="text-slate-400"/></button></div>
+      <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><span className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-800"><Printer size={16} className="text-[#0028F0]"/>Imprimer le plan</span><button onClick={onClose}><X size={18} className="text-slate-400"/></button></div>
       <div className="space-y-3 p-4">
         <Field label="Titre"><Inp value={f.titre} onChange={e=>up("titre",e.target.value)}/></Field>
         <Field label="Description (facultatif)"><Inp value={f.desc} onChange={e=>up("desc",e.target.value)}/></Field>
@@ -2587,7 +2590,7 @@ function PrintMapModal({plots,colorOf,cem,onClose}){
       </div>
       <div className="flex justify-end gap-2 border-t border-slate-100 px-4 py-3">
         <button onClick={onClose} className="rounded-md border border-slate-300 px-4 py-2 text-[12.5px] text-slate-700 hover:bg-slate-100">Annuler</button>
-        <button onClick={gen} className="flex items-center gap-1.5 rounded-md bg-[#CD0947] px-4 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><Download size={14}/>Générer le PDF</button>
+        <button onClick={gen} className="flex items-center gap-1.5 rounded-full bg-[#0028F0] px-4 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><Download size={14}/>Générer le PDF</button>
       </div>
     </div></div>);
 }
@@ -2606,29 +2609,29 @@ function Login({commune,onLogin,lang="fr",onLang}){
     const r=await verifierMfa(code);setBusy(false);
     if(!r){setErr("Code invalide.");return;}
     onLogin(u.trim());};
-  return(<div className="flex h-screen w-full items-center justify-center bg-gradient-to-br from-[#CD0947] via-[#a50b39] to-[#6d0a29] p-4" style={{fontFamily:"Inter,ui-sans-serif,system-ui,sans-serif"}}>
+  return(<div className="flex h-screen w-full items-center justify-center bg-gradient-to-br from-[#0028F0] via-[#00234B] to-[#000A1E] p-4" style={{fontFamily:"Inter,ui-sans-serif,system-ui,sans-serif"}}>
     <div className="w-full max-w-sm rounded-2xl bg-white p-7 shadow-2xl">
       <div className="mb-3 flex items-center justify-end gap-1">
         {LANGS.map(l=>(
-          <button key={l.code} onClick={()=>onLang&&onLang(l.code)} className={`rounded px-2 py-0.5 text-[11px] font-medium transition ${lang===l.code?"bg-[#CD0947] text-white":"text-slate-400 hover:bg-slate-100"}`}>{l.code.toUpperCase()}</button>
+          <button key={l.code} onClick={()=>onLang&&onLang(l.code)} className={`rounded px-2 py-0.5 text-[11px] font-medium transition ${lang===l.code?"bg-[#0028F0] text-white":"text-slate-400 hover:bg-slate-100"}`}>{l.code.toUpperCase()}</button>
         ))}
       </div>
       <div className="mb-5 flex flex-col items-center">
-        <D2D3Logo className="h-9 w-auto"/>
-        <div className="mt-2 text-[15px] font-bold tracking-wide text-slate-800">CIMSYSTEM<span className="font-light text-[#CD0947]"> V2</span></div>
+        <div className="flex items-center gap-3"><ThreePLogo className="h-9 w-auto"/><span className="h-7 w-px bg-slate-200"/><D2D3Logo className="h-8 w-auto"/></div>
+        <div className="mt-2 text-[15px] font-bold tracking-wide text-slate-800">CIMSYSTEM<span className="font-light text-[#0028F0]"> V2</span></div>
         <div className="text-[11px] text-slate-400">{T("Gestion des cimetières",lang)} · {commune}</div>
       </div>
       {step===1?<div className="space-y-3">
         <Field label={T("Adresse e-mail",lang)}><Inp value={u} onChange={e=>setU(e.target.value)} placeholder={T("adresse e-mail (compte gestionnaire)",lang)}/></Field>
         <Field label={T("Mot de passe",lang)}><Inp type="password" value={p} onChange={e=>setP(e.target.value)} onKeyDown={e=>e.key==="Enter"&&submit()} placeholder="••••••••"/></Field>
         {err&&<div className="rounded-md bg-red-50 px-2.5 py-1.5 text-[11.5px] text-red-700">{T(err,lang)}</div>}
-        <button onClick={submit} className="flex w-full items-center justify-center gap-2 rounded-md bg-[#CD0947] py-2.5 text-[13px] font-medium text-white hover:opacity-90"><LogIn size={15}/>{T("Se connecter",lang)}</button>
+        <button onClick={submit} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0028F0] py-2.5 text-[13px] font-medium text-white hover:opacity-90"><LogIn size={15}/>{T("Se connecter",lang)}</button>
         <p className="text-center text-[10.5px] text-slate-400">{T("Connectez-vous avec le compte gestionnaire (ADMIN_EMAIL / ADMIN_PASSWORD).",lang)}</p>
       </div>:<div className="space-y-3">
-        <div className="flex items-center gap-2 rounded-md bg-slate-50 px-3 py-2 text-[11.5px] text-slate-600"><ShieldCheck size={16} className="text-[#CD0947]"/>Authentification à deux facteurs — un code a été envoyé par e-mail / SMS.</div>
+        <div className="flex items-center gap-2 rounded-md bg-slate-50 px-3 py-2 text-[11.5px] text-slate-600"><ShieldCheck size={16} className="text-[#0028F0]"/>Authentification à deux facteurs — un code a été envoyé par e-mail / SMS.</div>
         <Field label={T("Code de vérification (6 chiffres)",lang)}><Inp value={code} onChange={e=>setCode(e.target.value)} onKeyDown={e=>e.key==="Enter"&&verify()} placeholder="••••••" className="text-center tracking-[0.4em]"/></Field>
         {err&&<div className="rounded-md bg-red-50 px-2.5 py-1.5 text-[11.5px] text-red-700">{T(err,lang)}</div>}
-        <button onClick={verify} className="flex w-full items-center justify-center gap-2 rounded-md bg-[#CD0947] py-2.5 text-[13px] font-medium text-white hover:opacity-90"><KeyRound size={15}/>{T("Vérifier & entrer",lang)}</button>
+        <button onClick={verify} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0028F0] py-2.5 text-[13px] font-medium text-white hover:opacity-90"><KeyRound size={15}/>{T("Vérifier & entrer",lang)}</button>
         <button onClick={()=>{setStep(1);setErr("");}} className="w-full text-center text-[11.5px] text-slate-500 hover:text-slate-800">‹ Retour</button>
         <p className="text-center text-[10.5px] text-slate-400">Code de votre application d’authentification (si 2FA activée).</p>
       </div>}
@@ -2640,7 +2643,7 @@ function Login({commune,onLogin,lang="fr",onLang}){
 /* ---------- PARAMÈTRES (administration commune) ---------- */
 const ROLES=["Administrateur","Gestionnaire","Encodeur","Consultation"];
 const ROLE_DESC={Administrateur:"Tous droits, paramétrage, utilisateurs.",Gestionnaire:"Concessions, décès, plan, documents, facturation.",Encodeur:"Encodage des données, sans validation finale.",Consultation:"Lecture seule (carte, fiches)."};
-function Switch({on,onClick,disabled}){return(<button disabled={disabled} onClick={onClick} className={`inline-flex h-5 w-9 items-center rounded-full transition ${on?"bg-[#CD0947]":"bg-slate-300"} ${disabled?"opacity-40":""}`}><span className={`mx-0.5 h-4 w-4 rounded-full bg-white transition ${on?"translate-x-4":""}`}/></button>);}
+function Switch({on,onClick,disabled}){return(<button disabled={disabled} onClick={onClick} className={`inline-flex h-5 w-9 items-center rounded-full transition ${on?"bg-[#0028F0]":"bg-slate-300"} ${disabled?"opacity-40":""}`}><span className={`mx-0.5 h-4 w-4 rounded-full bg-white transition ${on?"translate-x-4":""}`}/></button>);}
 const ODS_PLATFORMS=[
   {id:"namur",nom:"data.namur.be — Ville de Namur",url:"https://data.namur.be"},
   {id:"odwb",nom:"ODWB — Open Data Wallonie‑Bruxelles",url:"https://www.odwb.be"},
@@ -2679,12 +2682,12 @@ function OpenDataConnector(){
       </div>
       <div className="mt-3 flex items-center gap-2">
         <button onClick={testConn} className="rounded-md border border-slate-300 px-3.5 py-2 text-[12.5px] text-slate-700 hover:bg-slate-100">Tester la connexion</button>
-        <button onClick={()=>toast("Import lancé — "+src.ds)} className="flex items-center gap-1.5 rounded-md bg-[#CD0947] px-3.5 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><Download size={14}/>Importer le jeu</button>
+        <button onClick={()=>toast("Import lancé — "+src.ds)} className="flex items-center gap-1.5 rounded-full bg-[#0028F0] px-3.5 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><Download size={14}/>Importer le jeu</button>
         {test&&<span className={`text-[12px] ${test.s==="ok"?"text-emerald-600":test.s==="err"?"text-red-600":"text-slate-400"}`}>{test.s==="loading"?"Connexion…":test.s==="ok"?`Connecté · ${test.n} enregistrement(s)`:"Échec (vérifiez l'URL / connexion Internet)"}</span>}
       </div>
     </div>
     <div className="rounded-xl border border-slate-200 bg-white p-5">
-      <h3 className="mb-1 flex items-center gap-2 text-[13px] font-semibold text-slate-800"><Upload size={15} className="text-[#CD0947]"/>Diffusion (écriture) — publier vers l'open data</h3>
+      <h3 className="mb-1 flex items-center gap-2 text-[13px] font-semibold text-slate-800"><Upload size={15} className="text-[#0028F0]"/>Diffusion (écriture) — publier vers l'open data</h3>
       <p className="mb-3 text-[11.5px] text-slate-500">Préparez et publiez un jeu de données issu de CIMSYSTEM (concessions, défunts publics) vers la plateforme open data de la commune ou de la Région.</p>
       <div className="grid grid-cols-2 gap-x-6 gap-y-3">
         <Field label="Plateforme cible"><Sel value={pub.cible} onChange={e=>setPub(s=>({...s,cible:e.target.value}))}>{ODS_PLATFORMS.map(p=><option key={p.id} value={p.id}>{p.nom}</option>)}</Sel></Field>
@@ -2694,7 +2697,7 @@ function OpenDataConnector(){
       </div>
       <div className="mt-3 flex items-center gap-2">
         <button onClick={prepareExport} className="rounded-md border border-slate-300 px-3.5 py-2 text-[12.5px] text-slate-700 hover:bg-slate-100">Préparer l'export</button>
-        <button onClick={()=>toast(pub.token?"Publication envoyée vers "+pub.ds:"Renseignez un jeton de publication")} className="flex items-center gap-1.5 rounded-md bg-[#CD0947] px-3.5 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><Upload size={14}/>Publier vers la plateforme</button>
+        <button onClick={()=>toast(pub.token?"Publication envoyée vers "+pub.ds:"Renseignez un jeton de publication")} className="flex items-center gap-1.5 rounded-full bg-[#0028F0] px-3.5 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><Upload size={14}/>Publier vers la plateforme</button>
       </div>
       <p className="mt-2 text-[11px] text-slate-400">La publication réelle s'appuie sur l'API de gestion Opendatasoft (push dataset) ou un dépôt DCAT ; elle nécessite une clé fournie par la plateforme cible.</p>
     </div>
@@ -2711,7 +2714,7 @@ function Activation2FA(){
       <div><div className="text-[12.5px] font-medium text-slate-700">Authentification à deux facteurs (TOTP)</div>
         <div className="text-[11px] text-slate-500">Application d'authentification (Google Authenticator, itsme, etc.).</div></div>
       {etat==="actif"?<span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-700">✓ Activée</span>
-        :etat==="idle"?<button onClick={configurer} className="rounded-md bg-[#CD0947] px-3 py-1.5 text-[12px] font-medium text-white hover:opacity-90">Configurer</button>:null}
+        :etat==="idle"?<button onClick={configurer} className="rounded-full bg-[#0028F0] px-3 py-1.5 text-[12px] font-medium text-white hover:opacity-90">Configurer</button>:null}
     </div>
     {etat==="config"&&<div className="mt-3 grid gap-3 md:grid-cols-[160px_1fr]">
       <div className="text-center">{uri?<img src={qrDataURL(uri)} alt="QR 2FA" className="mx-auto h-36 w-36"/>:null}
@@ -2737,7 +2740,7 @@ function Parametres({commune,setCommune,ins,setIns,users,setUsers,enabled,setEna
   const updU=(i,kk,v)=>setUsers(us=>us.map((u,j)=>j===i?{...u,[kk]:v}:u));
   return(<div className="flex h-full flex-col bg-slate-50">
     <div className="flex gap-1 border-b border-slate-200 bg-white px-5 pt-3 text-[12.5px]">
-      {tabs.map(([k,l])=><button key={k} onClick={()=>setTab(k)} className={`rounded-t-md px-3 py-2 ${tab===k?"border-b-2 border-[#CD0947] font-semibold text-slate-900":"text-slate-500 hover:text-slate-700"}`}>{l}</button>)}
+      {tabs.map(([k,l])=><button key={k} onClick={()=>setTab(k)} className={`rounded-t-md px-3 py-2 ${tab===k?"border-b-2 border-[#0028F0] font-semibold text-slate-900":"text-slate-500 hover:text-slate-700"}`}>{l}</button>)}
     </div>
     <div className="min-h-0 flex-1 overflow-y-auto p-5"><div className="mx-auto max-w-3xl">
 
@@ -2750,20 +2753,20 @@ function Parametres({commune,setCommune,ins,setIns,users,setUsers,enabled,setEna
           <Field label="Gestionnaire référent"><Inp defaultValue="Philippe Baijot"/></Field>
           <Field label="Courriel du service"><Inp defaultValue="cimetieres@ville.namur.be"/></Field>
         </div>
-        <button onClick={()=>toast("Paramètres de la commune enregistrés")} className="mt-4 flex items-center gap-1.5 rounded-md bg-[#CD0947] px-3.5 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><Save size={15}/>Enregistrer</button>
+        <button onClick={()=>toast("Paramètres de la commune enregistrés")} className="mt-4 flex items-center gap-1.5 rounded-full bg-[#0028F0] px-3.5 py-2 text-[12.5px] font-medium text-white hover:opacity-90"><Save size={15}/>Enregistrer</button>
       </div>}
 
       {tab==="users"&&<div className="space-y-4">
         <div className="rounded-xl border border-slate-200 bg-white p-1">
           <table className="w-full text-[12px]"><thead><tr className="text-left text-[10.5px] uppercase tracking-wide text-slate-400">{["Nom","Courriel","Rôle","Actif",""].map(h=><th key={h} className="px-3 py-2">{h}</th>)}</tr></thead>
             <tbody>{users.map((u,i)=>(<tr key={i} className="border-t border-slate-100">
-              <td className="px-2"><input value={u.nom} onChange={e=>updU(i,"nom",e.target.value)} className="w-full rounded border border-transparent px-1.5 py-1 text-[12px] hover:border-slate-200 focus:border-[#CD0947]/50 focus:bg-white outline-none"/></td>
-              <td className="px-2"><input value={u.email} onChange={e=>updU(i,"email",e.target.value)} className="w-full rounded border border-transparent px-1.5 py-1 text-[12px] text-slate-600 hover:border-slate-200 focus:border-[#CD0947]/50 focus:bg-white outline-none"/></td>
+              <td className="px-2"><input value={u.nom} onChange={e=>updU(i,"nom",e.target.value)} className="w-full rounded border border-transparent px-1.5 py-1 text-[12px] hover:border-slate-200 focus:border-[#0028F0]/50 focus:bg-white outline-none"/></td>
+              <td className="px-2"><input value={u.email} onChange={e=>updU(i,"email",e.target.value)} className="w-full rounded border border-transparent px-1.5 py-1 text-[12px] text-slate-600 hover:border-slate-200 focus:border-[#0028F0]/50 focus:bg-white outline-none"/></td>
               <td className="px-2"><select value={u.role} onChange={e=>updU(i,"role",e.target.value)} className="rounded border border-slate-200 px-1.5 py-1 text-[12px] outline-none">{ROLES.map(r=><option key={r}>{r}</option>)}</select></td>
               <td className="px-3"><Switch on={u.actif} onClick={()=>updU(i,"actif",!u.actif)}/></td>
               <td className="px-2 text-right"><button onClick={()=>setUsers(us=>us.filter((_,j)=>j!==i))} className="rounded p-1 text-slate-300 hover:bg-red-50 hover:text-red-500"><Trash2 size={14}/></button></td>
             </tr>))}</tbody></table>
-          <div className="px-3 pb-2"><button onClick={()=>setUsers(us=>[...us,{nom:"Nouvel utilisateur",email:"",role:"Consultation",actif:true}])} className="mt-2 flex items-center gap-1.5 rounded-md border border-dashed border-slate-300 px-3 py-1.5 text-[12px] text-slate-500 hover:border-[#CD0947]/40 hover:text-[#CD0947]"><UserPlus size={14}/>Ajouter un utilisateur</button></div>
+          <div className="px-3 pb-2"><button onClick={()=>setUsers(us=>[...us,{nom:"Nouvel utilisateur",email:"",role:"Consultation",actif:true}])} className="mt-2 flex items-center gap-1.5 rounded-md border border-dashed border-slate-300 px-3 py-1.5 text-[12px] text-slate-500 hover:border-[#0028F0]/40 hover:text-[#0028F0]"><UserPlus size={14}/>Ajouter un utilisateur</button></div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <h3 className="mb-2 text-[13px] font-semibold text-slate-800">Rôles & permissions</h3>
@@ -2828,7 +2831,7 @@ function OpenMapPublic({cems,cemObj,onQR}){
     <div className="flex items-center gap-3 border-b border-slate-200 bg-white px-5 py-3">
       <Globe size={20} className="text-emerald-600"/>
       <div><h2 className="text-[14px] font-semibold text-slate-800">OpenMap — portail public citoyen · Ville de Namur</h2><p className="text-[11px] text-slate-500">Données officielles open data · {q.sihl?"Sépultures d'Importance Historique Locale (SIHL)":"défunts inhumés"} (RGPD : personnes vivantes masquées)</p></div>
-      <button onClick={()=>onQR&&onQR({ref:"",defunt:""})} className="ml-auto flex items-center gap-1.5 rounded-md bg-[#CD0947] px-3 py-1.5 text-[12px] font-medium text-white hover:opacity-90"><QrCode size={14}/>Commander une plaque QR mémorielle</button>
+      <button onClick={()=>onQR&&onQR({ref:"",defunt:""})} className="ml-auto flex items-center gap-1.5 rounded-full bg-[#0028F0] px-3 py-1.5 text-[12px] font-medium text-white hover:opacity-90"><QrCode size={14}/>Commander une plaque QR mémorielle</button>
       <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700">Vue citoyenne</span>
     </div>
     <div className="grid min-h-0 flex-1 grid-cols-[360px_1fr]">
@@ -2839,7 +2842,7 @@ function OpenMapPublic({cems,cemObj,onQR}){
           <Field label="Année (naissance ou décès)"><Inp value={q.annee} onChange={e=>setQ(s=>({...s,annee:e.target.value}))} onKeyDown={e=>e.key==="Enter"&&go()} placeholder="ex. 1918"/></Field>
           <Field label="Cimetière"><Sel value={q.cimId} onChange={e=>setQ(s=>({...s,cimId:e.target.value}))}><option value="Tous">Tous les cimetières</option>{cems.map(c=><option key={c.id} value={c.id}>{c.nom}</option>)}</Sel></Field>
           <label className="flex items-center gap-2 text-[12px] text-slate-600"><input type="checkbox" checked={q.sihl} onChange={e=>setQ(s=>({...s,sihl:e.target.checked}))}/>Tombes remarquables / personnalités (SIHL)</label>
-          <button onClick={go} className="w-full rounded-md bg-[#CD0947] py-2 text-[12.5px] font-medium text-white hover:opacity-90">Rechercher</button>
+          <button onClick={go} className="w-full rounded-full bg-[#0028F0] py-2 text-[12.5px] font-medium text-white hover:opacity-90">Rechercher</button>
         </div>
         <div className="mt-3 flex items-center justify-between">
           <span className="text-[11.5px] text-slate-500">{st==="ok"?<><b>{rows.length}</b>{total>rows.length?` / ${total}`:""} résultat(s)</>:st==="loading"?"Chargement…":st==="empty"?"Aucun résultat":st==="error"?"Hors‑ligne":"—"}</span>
@@ -2992,25 +2995,25 @@ export default function App(){
   if(!authed)return <Login commune={commune} lang={lang} onLang={changeLang} onLogin={u=>{setAuthUser(u);setAuthed(true);}}/>;
   const visibleModules=MODULES.filter(([k])=>enabled.has(k));
 
-  return(<div className="flex h-screen min-h-[640px] w-full bg-slate-100 text-slate-900" style={{fontFamily:"Inter,ui-sans-serif,system-ui,sans-serif"}}>
+  return(<div className="flex h-screen min-h-[640px] w-full bg-[#F7F5F3] text-slate-900" style={{fontFamily:"Inter,ui-sans-serif,system-ui,sans-serif"}}>
     {/* module rail */}
     {/* sidebar blanc */}
     <Toaster/>
     <aside className="flex w-60 shrink-0 flex-col border-r border-slate-200 bg-white">
-      <div className="flex items-center justify-center border-b border-slate-100 px-4 py-3"><D2D3Logo className="h-8 w-auto"/></div>
+      <div className="flex items-center justify-center gap-3 border-b border-slate-100 px-4 py-3"><ThreePLogo className="h-7 w-auto"/><span className="h-6 w-px bg-slate-200"/><D2D3Logo className="h-7 w-auto"/></div>
       <div className="flex items-center gap-2.5 border-b border-slate-100 px-4 py-2.5">
-        <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#CD0947] text-[11px] font-bold text-white">PB</div>
+        <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#0028F0] text-[11px] font-bold text-white">PB</div>
         <div className="leading-tight"><div className="text-[12.5px] font-medium text-slate-800">Philippe Baijot</div><div className="text-[10px] text-slate-400">{T("Gestionnaire",lang)} · {commune}</div></div>
       </div>
       <nav className="flex-1 overflow-y-auto py-1.5">
         {visibleModules.map(([k,label,icon])=>{const on=mod===k&&!openRef;return(
-          <button key={k} onClick={()=>{setMod(k);setOpenRef(null);}} className={`flex w-full items-center gap-3 border-l-2 px-4 py-2 text-left text-[12.5px] ${on?"border-[#CD0947] bg-slate-100 font-medium text-slate-900":"border-transparent text-slate-600 hover:bg-slate-50"}`}>
-            <span className={on?"text-[#CD0947]":"text-slate-400"}>{icon}</span><span className="flex-1">{T(label,lang)}</span><ChevronDown size={14} className="text-slate-300"/>
+          <button key={k} onClick={()=>{setMod(k);setOpenRef(null);}} className={`flex w-full items-center gap-3 border-l-2 px-4 py-2 text-left text-[12.5px] ${on?"border-[#0028F0] bg-slate-100 font-medium text-slate-900":"border-transparent text-slate-600 hover:bg-slate-50"}`}>
+            <span className={on?"text-[#0028F0]":"text-slate-400"}>{icon}</span><span className="flex-1">{T(label,lang)}</span><ChevronDown size={14} className="text-slate-300"/>
           </button>);})}
       </nav>
       <div className="flex items-center gap-1 border-t border-slate-100 px-4 py-2">
         {LANGS.map(l=>(
-          <button key={l.code} onClick={()=>changeLang(l.code)} title={l.label} className={`rounded px-2 py-0.5 text-[11px] font-medium transition ${lang===l.code?"bg-[#CD0947] text-white":"text-slate-500 hover:bg-slate-100"}`}>{l.code.toUpperCase()}</button>
+          <button key={l.code} onClick={()=>changeLang(l.code)} title={l.label} className={`rounded px-2 py-0.5 text-[11px] font-medium transition ${lang===l.code?"bg-[#0028F0] text-white":"text-slate-500 hover:bg-slate-100"}`}>{l.code.toUpperCase()}</button>
         ))}
       </div>
       <div className="border-t border-slate-100 px-4 py-2 text-[10px] text-slate-400">{T("CIMSYSTEM V2 — maquette",lang)}</div>
@@ -3018,7 +3021,7 @@ export default function App(){
 
     <div className="flex min-w-0 flex-1 flex-col">
       {/* top bar rouge (couleur de marque) */}
-      <header className="flex items-center gap-3 bg-[#CD0947] px-3 py-2 text-white">
+      <header className="flex items-center gap-3 bg-[#0028F0] px-3 py-2 text-white">
         <button className="rounded p-1.5 text-white/90 hover:bg-white/15"><Menu size={18}/></button>
         <span className="text-[15px] font-bold tracking-wide">CIMSYSTEM<span className="font-light opacity-80"> V2</span></span>
         <div className="relative ml-1"><select value={cem} onChange={e=>setCem(e.target.value)} className="appearance-none rounded-md border border-white/30 bg-white/10 py-1.5 pl-8 pr-7 text-[12px] text-white outline-none"><option value="all" className="text-slate-800">Tous les cimetières</option>{cems.map(c=><option key={c.id} value={c.id} className="text-slate-800">{c.nom}</option>)}</select><MapPin size={14} className="pointer-events-none absolute left-2.5 top-2 text-white/80"/></div>
@@ -3041,10 +3044,10 @@ export default function App(){
               <LayerTree thematique={thematique} setThematique={setThematique} onCreate={()=>setShowCreate(true)}/>
               <div className="flex min-w-0 flex-1 flex-col">
                 <div className="flex items-center gap-1 border-b border-slate-200 bg-white px-3 py-1.5 text-[12px]">
-                  <button onClick={()=>setPlanView("osm")} className={`rounded-md px-3 py-1 ${planView==="osm"?"bg-[#CD0947] text-white":"text-slate-600 hover:bg-slate-100"}`}>Carte (OpenStreetMap)</button>
-                  <button onClick={()=>setPlanView("svg")} className={`rounded-md px-3 py-1 ${planView==="svg"?"bg-[#CD0947] text-white":"text-slate-600 hover:bg-slate-100"}`}>Schéma</button>
+                  <button onClick={()=>setPlanView("osm")} className={`rounded-md px-3 py-1 ${planView==="osm"?"bg-[#0028F0] text-white":"text-slate-600 hover:bg-slate-100"}`}>Carte (OpenStreetMap)</button>
+                  <button onClick={()=>setPlanView("svg")} className={`rounded-md px-3 py-1 ${planView==="svg"?"bg-[#0028F0] text-white":"text-slate-600 hover:bg-slate-100"}`}>Schéma</button>
                   {planView==="svg"&&<label className="ml-2 flex items-center gap-1.5 text-[11.5px] text-slate-600"><input type="checkbox" checked={planHist} onChange={e=>setPlanHist(e.target.checked)}/><History size={13}/>Historique du plan</label>}
-                  {planView==="svg"&&planHist&&<div className="flex items-center gap-2"><input type="range" min="1985" max="2026" value={planYear} onChange={e=>setPlanYear(+e.target.value)} className="w-44 accent-[#CD0947]"/><span className="font-mono text-[12px] font-semibold text-[#CD0947]">{planYear}</span></div>}
+                  {planView==="svg"&&planHist&&<div className="flex items-center gap-2"><input type="range" min="1985" max="2026" value={planYear} onChange={e=>setPlanYear(+e.target.value)} className="w-44 accent-[#0028F0]"/><span className="font-mono text-[12px] font-semibold text-[#0028F0]">{planYear}</span></div>}
                   <span className="ml-auto font-mono text-[11px] text-slate-400">{cemObj&&cemObj.nom} {cemObj&&cemObj.coord?`· ${cemObj.coord[0].toFixed(4)}, ${cemObj.coord[1].toFixed(4)}`:""}</span>
                   <button onClick={()=>setShowPrint(true)} className="ml-2 flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1 text-[12px] text-slate-700 hover:bg-slate-100"><Printer size={14}/>Imprimer (A4/A3)</button>
                 </div>
