@@ -1628,6 +1628,128 @@ const WAR_SITES=[
   {n:"Monument aux prisonniers politiques 1940‑1945",e:-18,no:-12,t:"Monument"},
   {n:"Monument von Zastrow (1815)",e:-22,no:30,t:"Monument · guerres napoléoniennes"},
 ].map(s=>({...s,lat:WAR_ANCHOR[0]+s.no*_mLat,lng:WAR_ANCHOR[1]+s.e*_mLng}));
+/* ===== Catalogue de couches officielles (WMS) ===== */
+const SPW="https://geoservices.wallonie.be/arcgis/services/";
+const GEO_LAYERS=[
+  {group:"Imagerie aérienne (SPW Wallonie)",layers:[
+    {id:"ortho_last",name:"Orthophotos récentes",url:SPW+"IMAGERIE/ORTHO_LAST/MapServer/WMSServer",layers:"0",format:"image/jpeg",attr:"Orthophotos © SPW"},
+    {id:"ortho_2022",name:"Orthophotos 2022",url:SPW+"IMAGERIE/ORTHO_2022/MapServer/WMSServer",layers:"0",format:"image/jpeg",attr:"Orthophotos 2022 © SPW"},
+    {id:"ortho_2016",name:"Orthophotos 2016",url:SPW+"IMAGERIE/ORTHO_2016/MapServer/WMSServer",layers:"0",format:"image/jpeg",attr:"Orthophotos 2016 © SPW"},
+  ]},
+  {group:"Topographie & cadastre",layers:[
+    {id:"picc",name:"PICC — topographie fine",url:SPW+"TOPOGRAPHIE/PICC_VDIFF/MapServer/WMSServer",layers:"3,4,5,9,10,11,12,13,14,16,21,22,23,24,31,32",format:"image/png",transparent:true,attr:"PICC © SPW"},
+    {id:"cadmap",name:"Parcelles cadastrales (CADMAP)",url:SPW+"PLAN_REGLEMENT/CADMAP_PARCELLES/MapServer/WMSServer",layers:"0",format:"image/png",transparent:true,attr:"CADMAP © SPW"},
+    {id:"contours",name:"Courbes de niveau",url:SPW+"IGN/CONTOURLINES/MapServer/WMSServer",layers:"0",format:"image/png",transparent:true,attr:"© SPW / IGN"},
+  ]},
+  {group:"Aménagement du territoire",layers:[
+    {id:"pds",name:"Plan de secteur",url:SPW+"AMENAGEMENT_TERRITOIRE/PDS/MapServer/WMSServer",layers:"0",format:"image/png",transparent:true,opacity:.6,attr:"Plan de secteur © SPW"},
+    {id:"atlasvv",name:"Atlas des voiries vicinales (1841)",url:SPW+"PLAN_REGLEMENT/ATLAS_VV_MODIF/MapServer/WMSServer",layers:"0",format:"image/png",transparent:true,attr:"Atlas VV © SPW"},
+    {id:"caw",name:"Carte archéologique",url:SPW+"AMENAGEMENT_TERRITOIRE/CAW/MapServer/WMSServer",layers:"0",format:"image/png",transparent:true,attr:"CAW © SPW"},
+  ]},
+  {group:"Environnement & eau (SPW)",layers:[
+    {id:"hydro",name:"Réseau hydrographique wallon",url:SPW+"EAU/RES_HYDRO_WAL/MapServer/WMSServer",layers:"0",format:"image/png",transparent:true,attr:"© SPW"},
+  ]},
+  {group:"Bruxelles (Urbis)",layers:[
+    {id:"urbis_ortho",name:"Orthophoto Urbis 2016",url:"https://geoservices-urbis.irisnet.be/geoserver/inspire/wms",layers:"Ortho2016",format:"image/png",version:"1.3.0",attr:"© Urbis / Paradigm Brussels"},
+  ]},
+];
+const GEO_FLAT=GEO_LAYERS.reduce((a,g)=>a.concat(g.layers),[]);
+
+/* ===== Carte du Plan (emplacements + thématiques + catalogue WMS) ===== */
+function CimMap({cem,empl,concByRef,thematique,aN,aS,geoLayers,focus,onEmpl}){
+  const elRef=useRef(null),mapRef=useRef(null),emplRef=useRef(null),selRef=useRef(null),wmsRef=useRef({}),lastCemRef=useRef(null);
+  const yearsTo=(exp)=>{const m=String(exp||"").match(/\d{4}/);return m?(+m[0])-2026:null;};
+  const colorOf=(ref)=>{const c=(concByRef||{})[ref];
+    if(!c)return "#CBD5E1";
+    if(thematique==="statut")return (STATUTS[c.statut]||{}).ring||"#64748B";
+    if(thematique==="nature")return (NATURES[c.nature]||{}).color||"#94A3B8";
+    if(thematique==="echeance"){const d=yearsTo(c.expiration);if(d==null)return "#94A3B8";if(d<0)return "#C0392B";if(d<3)return "#E08E33";return "#2E971F";}
+    if(thematique==="duree"){const dd=String(c.duree||"").toLowerCase().includes("perp")?99:(parseInt(c.duree)||30);return dd>=50?"#1D48CC":dd>=30?"#7D7C83":"#A88E6A";}
+    return "#94A3B8";};
+  const shown=(ref)=>{const c=(concByRef||{})[ref];if(!c)return true;if(aN&&!aN.has(c.nature))return false;if(aS&&!aS.has(c.statut))return false;return true;};
+  useEffect(()=>{if(mapRef.current)return;
+    const map=L.map(elRef.current,{zoomControl:true,preferCanvas:true}).setView((cem&&cem.coord)||[50.3377,4.5157],17);
+    const osm=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:21,attribution:"© OpenStreetMap"});
+    const aer=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:21,attribution:"© Esri"});
+    osm.addTo(map);
+    L.control.layers({"Plan (OSM)":osm,"Vue aérienne (Esri)":aer},{},{position:"topright",collapsed:true}).addTo(map);
+    mapRef.current=map;setTimeout(()=>map.invalidateSize(),150);
+  },[]);
+  useEffect(()=>{const map=mapRef.current;if(!map||!empl||!empl.features)return;
+    if(emplRef.current){try{map.removeLayer(emplRef.current);}catch(e){}emplRef.current=null;}selRef.current=null;
+    const scoped=cem&&cem.id!=="all";
+    const feats=empl.features.filter(f=>{const p=f.properties||{};if(scoped&&p.cim_nom!==cem.nom)return false;return shown(p.e_emplacement);});
+    if(!feats.length)return;
+    const base=(f)=>({color:"#1e293b",weight:.4,fillColor:colorOf(f.properties&&f.properties.e_emplacement),fillOpacity:.82});
+    const layer=L.geoJSON({type:"FeatureCollection",features:feats},{renderer:L.canvas(),style:base,
+      onEachFeature:(f,lyr)=>{const ref=f.properties&&f.properties.e_emplacement;if(!ref)return;
+        lyr.bindTooltip(ref,{sticky:true});
+        lyr.on("mouseover",()=>{if(lyr!==selRef.current)lyr.setStyle({weight:1.6,color:"#0028F0"});});
+        lyr.on("mouseout",()=>{if(lyr!==selRef.current)lyr.setStyle(base(f));});
+        lyr.on("click",()=>{if(selRef.current&&selRef.current!==lyr&&selRef.current.setStyle){selRef.current.setStyle(base(selRef.current.feature));}
+          lyr.setStyle({weight:3.5,color:"#0028F0",fillOpacity:.95});if(lyr.bringToFront)lyr.bringToFront();selRef.current=lyr;
+          const c=(concByRef||{})[ref];const stl=c?((STATUTS[c.statut]||{}).label||c.statut):"Libre / sans concession";const fam=c&&c.denom1?c.denom1:"";
+          const el=document.createElement("div");el.style.font="12px Inter,system-ui,sans-serif";
+          el.innerHTML='<div style="font-weight:600">'+ref+'</div>'+(fam?'<div style="color:#334155">'+fam+'</div>':'')+'<div style="color:#64748b;margin:2px 0 7px">'+stl+'</div>';
+          const b=document.createElement("button");b.textContent="Ouvrir la fiche";b.style.cssText="background:#0028F0;color:#fff;border:0;border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer";b.onclick=()=>onEmpl&&onEmpl(ref);el.appendChild(b);
+          lyr.bindPopup(el).openPopup();
+        });
+      }}).addTo(map);
+    emplRef.current=layer;
+    if(lastCemRef.current!==(cem&&cem.id)){try{const b=layer.getBounds();if(b.isValid())map.fitBounds(b,{padding:[20,20],maxZoom:20});}catch(e){}lastCemRef.current=cem&&cem.id;}
+  },[cem,empl,concByRef,thematique,aN,aS]);
+  useEffect(()=>{const m=mapRef.current;if(m&&focus&&focus.coord)m.setView(focus.coord,focus.zoom||18,{animate:true});},[focus]);
+  useEffect(()=>{const map=mapRef.current;if(!map)return;const active=geoLayers||{};const cur=wmsRef.current;
+    Object.keys(cur).forEach(id=>{if(active[id]==null){try{map.removeLayer(cur[id]);}catch(e){}delete cur[id];}});
+    GEO_FLAT.forEach(l=>{const op=active[l.id];if(op==null)return;
+      if(!cur[l.id]){const tl=L.tileLayer.wms(l.url,{layers:l.layers,format:l.format||"image/png",transparent:l.format!=="image/jpeg",version:l.version||"1.3.0",opacity:op,maxZoom:22,attribution:l.attr||""});tl.addTo(map);cur[l.id]=tl;}
+      else cur[l.id].setOpacity(op);});
+    if(emplRef.current&&emplRef.current.bringToFront)emplRef.current.bringToFront();
+  },[geoLayers]);
+  return(<div ref={elRef} className="h-full w-full" style={{background:"#dfe7da"}}/>);
+}
+
+/* ===== Panneau du Plan (thématiques, filtres, catalogue) ===== */
+function PlanPanel({thematique,setThematique,aN,setAN,aS,setAS,geoLayers,setGeoLayers,onCreate}){
+  const THEMES=[["nature","Natures"],["statut","Statuts"],["echeance","Échéances"],["duree","Durées"]];
+  const toggleSet=(setFn,key)=>setFn(prev=>{const n=new Set(prev);n.has(key)?n.delete(key):n.add(key);return n;});
+  const toggleLayer=(l)=>setGeoLayers(g=>{const n={...g};if(n[l.id]!=null)delete n[l.id];else n[l.id]=l.opacity!=null?l.opacity:1;return n;});
+  const setOpacity=(id,v)=>setGeoLayers(g=>({...g,[id]:v}));
+  const legend=thematique==="nature"?Object.entries(NATURES).map(([k,v])=>({label:v.label,color:v.color}))
+    :thematique==="statut"?Object.entries(STATUTS).map(([k,v])=>({label:v.label,color:v.ring}))
+    :thematique==="echeance"?[{label:"Échue",color:"#C0392B"},{label:"Échéance < 3 ans",color:"#E08E33"},{label:"Au-delà de 3 ans",color:"#2E971F"},{label:"Inconnue",color:"#94A3B8"}]
+    :[{label:"50 ans et plus / perpétuelle",color:"#1D48CC"},{label:"30 à 49 ans",color:"#7D7C83"},{label:"Moins de 30 ans",color:"#A88E6A"}];
+  return(<div className="flex w-80 shrink-0 flex-col border-r border-slate-200 bg-white text-[12.5px]">
+    <div className="flex-1 overflow-y-auto">
+      <div className="border-b border-slate-100 p-3">
+        <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400"><Palette size={13}/>Analyse thématique · colorer par</div>
+        <div className="flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1">{THEMES.map(([k,lab])=>(<button key={k} onClick={()=>setThematique(k)} className={`flex-1 rounded-md px-2 py-1.5 text-[11.5px] font-medium ${thematique===k?"bg-white text-[#0028F0] shadow-sm":"text-slate-500 hover:text-slate-700"}`}>{lab}</button>))}</div>
+        <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">{legend.map(l=>(<div key={l.label} className="flex items-center gap-1.5 text-[11px] text-slate-600"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{background:l.color}}/><span className="truncate">{l.label}</span></div>))}</div>
+      </div>
+      <div className="border-b border-slate-100 p-3">
+        <div className="mb-2 flex items-center justify-between"><span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Nature</span><button onClick={()=>setAN(new Set(Object.keys(NATURES)))} className="text-[10.5px] font-medium text-[#0028F0]">Tout afficher</button></div>
+        <div className="flex flex-wrap gap-1.5">{Object.entries(NATURES).map(([k,v])=>{const on=aN.has(k);return(<button key={k} onClick={()=>toggleSet(setAN,k)} className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${on?"border-[#0028F0] bg-[#0028F0]/5 text-slate-700":"border-slate-200 bg-white text-slate-300"}`}><span className="h-2 w-2 rounded-full" style={{background:v.color}}/>{v.label}</button>);})}</div>
+      </div>
+      <div className="border-b border-slate-100 p-3">
+        <div className="mb-2 flex items-center justify-between"><span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Statut</span><button onClick={()=>setAS(new Set(Object.keys(STATUTS)))} className="text-[10.5px] font-medium text-[#0028F0]">Tout afficher</button></div>
+        <div className="flex flex-wrap gap-1.5">{Object.entries(STATUTS).map(([k,v])=>{const on=aS.has(k);return(<button key={k} onClick={()=>toggleSet(setAS,k)} className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${on?"border-[#0028F0] bg-[#0028F0]/5 text-slate-700":"border-slate-200 bg-white text-slate-300"}`}><span className="h-2 w-2 rounded-full" style={{background:v.ring}}/>{v.label}</button>);})}</div>
+      </div>
+      <div className="p-3">
+        <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400"><Layers size={13}/>Couches (fonds &amp; cartes officielles)</div>
+        <div className="space-y-3">{GEO_LAYERS.map(grp=>(<div key={grp.group}>
+          <div className="mb-1 text-[10.5px] font-semibold text-slate-500">{grp.group}</div>
+          <div className="space-y-1">{grp.layers.map(l=>{const on=geoLayers[l.id]!=null;return(<div key={l.id} className="rounded-md border border-slate-100 px-2 py-1.5">
+            <label className="flex cursor-pointer items-center gap-2 text-[11.5px] text-slate-700"><input type="checkbox" checked={on} onChange={()=>toggleLayer(l)} className="accent-[#0028F0]"/><span className="flex-1">{l.name}</span></label>
+            {on&&<div className="mt-1 flex items-center gap-2"><span className="text-[10px] text-slate-400">Opacité</span><input type="range" min="0.1" max="1" step="0.1" value={geoLayers[l.id]} onChange={e=>setOpacity(l.id,+e.target.value)} className="flex-1 accent-[#0028F0]"/></div>}
+          </div>);})}</div>
+        </div>))}</div>
+        <p className="mt-2 text-[10px] leading-snug text-slate-400">Sources officielles WMS (Géoportail de Wallonie, Urbis Bruxelles). Empilez les couches comme dans AllInCarto.</p>
+      </div>
+    </div>
+    <div className="border-t border-slate-100 p-3"><button onClick={onCreate} className="flex w-full items-center justify-center gap-1.5 rounded-full bg-[#0028F0] py-2 text-[12px] font-medium text-white hover:opacity-90"><PlusSquare size={14}/>Créer un emplacement</button></div>
+  </div>);
+}
+
 function NamurMap({cem,field,onOpen,focus,empl,statutByRef,onEmpl}){
   const elRef=useRef(null),mapRef=useRef(null),layerRef=useRef(null),warRef=useRef(null),emplRef=useRef(null),selLayerRef=useRef(null);
   const [warOn,setWarOn]=useState(false);
@@ -3004,6 +3126,7 @@ export default function App(){
   const dimH=useCallback(p=>{if(planHist){const oc=yearOf(RECORDS[p.ref]?.octroi);return oc?planYear<oc:false;}return dim(p);},[planHist,planYear,dim]);
   const [planView,setPlanView]=useState("osm");
   const [showPrint,setShowPrint]=useState(false);
+  const [geoLayers,setGeoLayers]=useState({});
   const cemObj=cem==="all"?{id:"all",nom:"Gerpinnes (tous)",commune:"Gerpinnes",coord:[50.3377,4.5157]}:(cems.find(c=>c.id===cem)||cems[0]);
   const selCimDemo=cem==="all"?"Tous":cemObj.nom;
   useEffect(()=>{
@@ -3081,22 +3204,15 @@ export default function App(){
           {mod==="plan"&&<div className="flex h-full flex-col">
             <FilterBar val={pf2} setVal={setPf2} results={planResults} onLocate={onLocate} onReset={resetPf2}/>
             <div className="flex min-h-0 flex-1">
-              <LayerTree thematique={thematique} setThematique={setThematique} onCreate={()=>setShowCreate(true)}/>
+              <PlanPanel thematique={thematique} setThematique={setThematique} aN={aN} setAN={setAN} aS={aS} setAS={setAS} geoLayers={geoLayers} setGeoLayers={setGeoLayers} onCreate={()=>setShowCreate(true)}/>
               <div className="flex min-w-0 flex-1 flex-col">
-                <div className="flex items-center gap-1 border-b border-slate-200 bg-white px-3 py-1.5 text-[12px]">
-                  <button onClick={()=>setPlanView("osm")} className={`rounded-md px-3 py-1 ${planView==="osm"?"bg-[#0028F0] text-white":"text-slate-600 hover:bg-slate-100"}`}>Carte (OpenStreetMap)</button>
-                  <button onClick={()=>setPlanView("svg")} className={`rounded-md px-3 py-1 ${planView==="svg"?"bg-[#0028F0] text-white":"text-slate-600 hover:bg-slate-100"}`}>Schéma</button>
-                  {planView==="svg"&&<label className="ml-2 flex items-center gap-1.5 text-[11.5px] text-slate-600"><input type="checkbox" checked={planHist} onChange={e=>setPlanHist(e.target.checked)}/><History size={13}/>Historique du plan</label>}
-                  {planView==="svg"&&planHist&&<div className="flex items-center gap-2"><input type="range" min="1985" max="2026" value={planYear} onChange={e=>setPlanYear(+e.target.value)} className="w-44 accent-[#0028F0]"/><span className="font-mono text-[12px] font-semibold text-[#0028F0]">{planYear}</span></div>}
+                <div className="flex items-center gap-2 border-b border-slate-200 bg-white px-3 py-2 text-[12px]">
+                  <Map size={14} className="text-[#0028F0]"/><span className="font-medium text-slate-700">Carte</span><span className="text-slate-400">fond OpenStreetMap, aérien et couches officielles WMS</span>
                   <span className="ml-auto font-mono text-[11px] text-slate-400">{cemObj&&cemObj.nom} {cemObj&&cemObj.coord?`· ${cemObj.coord[0].toFixed(4)}, ${cemObj.coord[1].toFixed(4)}`:""}</span>
-                  <button onClick={()=>setShowPrint(true)} className="ml-2 flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1 text-[12px] text-slate-700 hover:bg-slate-100"><Printer size={14}/>Imprimer (A4/A3)</button>
                 </div>
                 <div className="relative min-h-0 flex-1">
-                  {planView==="osm"
-                    ? <NamurMap cem={cemObj} field={thematique==="statut"?"type_specifique":thematique==="duree"?"carre":"type"} onOpen={openFeature} focus={mapFocus} empl={emplGeo} statutByRef={statutByRef} onEmpl={(ref)=>{ if(recordFor(ref)) setOpenRef(ref); else toast("Emplacement "+ref+" — aucune concession enregistrée"); }}/>
-                    : <PlanCanvas plots={PLOTS} selected={null} onSelect={setOpenRef} dim={dimF} colorOf={colorOfH}/>}
+                  <CimMap cem={cemObj} empl={emplGeo} concByRef={dbByRef} thematique={thematique} aN={aN} aS={aS} geoLayers={geoLayers} focus={mapFocus} onEmpl={(ref)=>{ if(recordFor(ref)) setOpenRef(ref); else toast("Emplacement "+ref+" — sans concession enregistrée"); }}/>
                   {showCreate&&<CreateEmplacement onClose={()=>setShowCreate(false)}/>}
-                  {showPrint&&<PrintMapModal plots={PLOTS} colorOf={colorOfH} cem={cemObj} onClose={()=>setShowPrint(false)}/>}
                 </div>
               </div>
             </div>
