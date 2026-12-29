@@ -300,8 +300,19 @@ function seedCourriers(rec){return [
   {id:2,date:"2024-04-02",sens:"Reçu",canal:"E-mail",objet:"Demande de renouvellement (famille)",type:"Réponse famille",statut:"Reçu"},
   {id:3,date:"2024-04-15",sens:"Envoyé",canal:"Recommandé",objet:"Titre de concession renouvelé",type:"Titre de concession",statut:"Envoyé"},
 ];}
-function gravePhoto(ref,v){
-  let h=0;const s=(ref||"")+"|"+v;for(let i=0;i<s.length;i++)h=((h<<5)-h+s.charCodeAt(i))|0;h=Math.abs(h);
+/* Vraies photos de cimetière, libres d'usage (licence Unsplash). Repli SVG si hors ligne. */
+const GRAVE_PHOTOS=[
+  "https://images.unsplash.com/photo-1527311257265-eb6c944f8c63",
+  "https://images.unsplash.com/photo-1636648523764-d9c0cdd891b4",
+  "https://images.unsplash.com/photo-1573682967407-cff7dc68804c",
+  "https://images.unsplash.com/photo-1741638091670-d724ab83a726",
+  "https://images.unsplash.com/photo-1653691296512-6a082a687d1e",
+  "https://images.unsplash.com/photo-1635604936968-32b9336bb458",
+];
+function _ghash(ref,v){let h=0;const s=(ref||"")+"#"+v;for(let i=0;i<s.length;i++)h=((h<<5)-h+s.charCodeAt(i))|0;return Math.abs(h);}
+function gravePhoto(ref,v){const h=_ghash(ref,v);return GRAVE_PHOTOS[(h+v)%GRAVE_PHOTOS.length]+"?w=760&h=480&fit=crop&crop=entropy&q=72&auto=format";}
+function gravePhotoSvg(ref,v){
+  const h=_ghash(ref,v);
   const stones=["#8d9298","#9a8f82","#7d8894","#8a8277","#a1a7ad"];const stone=stones[(h+v)%stones.length];
   const rounded=h%2===0;const cross=h%3===0;const flower=["#b64a63","#c98a2b","#7a6cae","#b0493f"][h%4];
   const head=rounded?`<path d='M150 70 a60 60 0 0 1 120 0 V250 H150 Z' fill='url(#st)'/>`:`<rect x='150' y='70' width='120' height='180' rx='6' fill='url(#st)'/>`;
@@ -310,10 +321,11 @@ function gravePhoto(ref,v){
   return "data:image/svg+xml;utf8,"+encodeURIComponent(svg);
 }
 function seedPhotos(ref){return [
-  {id:"p1",url:gravePhoto(ref,0),label:"Vue générale",principal:true,date:"2024-09"},
-  {id:"p2",url:gravePhoto(ref,1),label:"Monument",principal:false,date:"2024-09"},
-  {id:"p3",url:gravePhoto(ref,2),label:"Inscription",principal:false,date:"2023-05"},
+  {id:"p1",url:gravePhoto(ref,0),svg:gravePhotoSvg(ref,0),label:"Vue générale",principal:true,date:"2024-09"},
+  {id:"p2",url:gravePhoto(ref,1),svg:gravePhotoSvg(ref,1),label:"Monument",principal:false,date:"2024-09"},
+  {id:"p3",url:gravePhoto(ref,2),svg:gravePhotoSvg(ref,2),label:"Inscription",principal:false,date:"2023-05"},
 ];}
+const gravePhotoErr=(svg)=>(e)=>{if(e&&e.currentTarget&&svg){e.currentTarget.onerror=null;e.currentTarget.src=svg;}};
 function readImg(e,cb){const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>cb(r.result,f.name);r.readAsDataURL(f);}
 /* ---------- DEMANDES D'INTERVENTION ---------- */
 const INTERV_MOTIFS=["Manque d'entretien","Monument penché / dangereux","Végétation envahissante","Plaque / ornement descellé","Nettoyage requis","Sépulture endommagée","Affaissement de terrain","Autre"];
@@ -453,7 +465,7 @@ function Dossier({rec:rec0,onBack,interventions=[],onAddIntervention,onUpdateRec
     <div className="min-w-0 flex-1 overflow-y-auto p-5">
       <div className="mx-auto max-w-3xl space-y-4">
         {photos.length>0&&<div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-          <div className="relative"><img src={photos[principalIdx].url} className="h-52 w-full object-cover"/>
+          <div className="relative"><img src={photos[principalIdx].url} onError={gravePhotoErr(photos[principalIdx].svg)} className="h-52 w-full object-cover"/>
             <span className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white"><Star size={11} className="mb-0.5 mr-1 inline"/>Image principale · {photos[principalIdx].label}</span></div>
         </div>}
 
@@ -472,7 +484,7 @@ function Dossier({rec:rec0,onBack,interventions=[],onAddIntervention,onUpdateRec
             <div className="overflow-hidden rounded-lg border border-slate-200"><img src={photos[shownPhoto]?.url||photos[principalIdx].url} className="h-64 w-full object-cover"/></div>
             <div className="mt-2 flex flex-wrap gap-2">
               {photos.map((p,i)=>(<div key={i} className="group relative">
-                <img src={p.url} onClick={()=>setShownPhoto(i)} className={`h-16 w-24 cursor-pointer rounded-md border-2 object-cover ${i===shownPhoto?"border-[#0028F0]":"border-transparent hover:border-slate-300"}`}/>
+                <img src={p.url} onError={gravePhotoErr(p.svg)} onClick={()=>setShownPhoto(i)} className={`h-16 w-24 cursor-pointer rounded-md border-2 object-cover ${i===shownPhoto?"border-[#0028F0]":"border-transparent hover:border-slate-300"}`}/>
                 {p.principal&&<span className="absolute left-1 top-1 rounded bg-[#0028F0] px-1 text-[9px] text-white">Principale</span>}
                 <div className="mt-0.5 flex items-center justify-between text-[9.5px] text-slate-400"><span className="truncate">{p.label}</span></div>
                 <div className="mt-0.5 flex gap-1">
@@ -648,11 +660,12 @@ function CreateConcession({onClose,onCreate}){
       </div>
     </div></div>);
 }
-function Concessions({onOpen,search,extra,onCreate,defaultCim,onPlan,dbRows}){
+function Concessions({onOpen,search,extra,onCreate,defaultCim,onPlan,dbRows,initial}){
   const [create,setCreate]=useState(false);
-  const [flt,setFlt]=useState({...FILTER_DEFAULT,cim:defaultCim||"Tous"});
+  const [flt,setFlt]=useState({...FILTER_DEFAULT,cim:(initial&&initial.cim)||defaultCim||"Tous",...(initial||{})});
   const [fopen,setFopen]=useState(true);
   useEffect(()=>{setFlt(s=>({...s,cim:defaultCim||"Tous"}));},[defaultCim]);
+  useEffect(()=>{if(initial)setFlt(s=>({...s,...initial}));},[initial]);
   const all=Array.isArray(dbRows)
     ? [...Object.values(extra||{}),...dbRows]
     : [...Object.values(extra||{}),...PLOTS.filter(p=>p.statut!=="libre"&&!(extra&&extra[p.ref])).map(p=>RECORDS[p.ref])];
@@ -834,43 +847,41 @@ function Configuration(){
 }
 
 /* ---------- TABLEAU DE BORD ---------- */
-function Donut({segs,size=148,thick=26}){
+function Donut({segs,size=148,thick=26,onPick}){
   const r=(size-thick)/2, cx=size/2, cy=size/2, C=2*Math.PI*r;
   const total=segs.reduce((a,s)=>a+s.value,0)||1;
   let acc=0;
   return(<svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="shrink-0">
     <circle r={r} cx={cx} cy={cy} fill="none" stroke="#EEF1F4" strokeWidth={thick}/>
-    {segs.filter(s=>s.value>0).map((s,i)=>{const len=s.value/total*C;const el=(<circle key={i} r={r} cx={cx} cy={cy} fill="none" stroke={s.color} strokeWidth={thick} strokeDasharray={`${len} ${C-len}`} strokeDashoffset={-acc} transform={`rotate(-90 ${cx} ${cy})`}/>);acc+=len;return el;})}
+    {segs.filter(s=>s.value>0).map((s,i)=>{const len=s.value/total*C;const el=(<circle key={i} r={r} cx={cx} cy={cy} fill="none" stroke={s.color} strokeWidth={thick} strokeDasharray={`${len} ${C-len}`} strokeDashoffset={-acc} transform={`rotate(-90 ${cx} ${cy})`} onClick={()=>onPick&&s.key&&onPick(s.key)} style={{cursor:onPick?"pointer":"default"}}><title>{s.label} : {s.value}</title></circle>);acc+=len;return el;})}
     <text x={cx} y={cy-1} textAnchor="middle" className="fill-slate-800" style={{fontSize:22,fontWeight:700}}>{total}</text>
     <text x={cx} y={cy+15} textAnchor="middle" className="fill-slate-400" style={{fontSize:10}}>total</text>
   </svg>);
 }
-function ChartLegend({segs,total}){
-  return(<div className="min-w-0 flex-1 space-y-1.5">{segs.filter(s=>s.value>0).map((s,i)=>(
-    <div key={i} className="flex items-center gap-2 text-[12px]"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{background:s.color}}/><span className="min-w-0 flex-1 truncate text-slate-600">{s.label}</span><span className="font-mono text-slate-600">{s.value}</span><span className="w-9 text-right font-mono text-[11px] text-slate-400">{Math.round(s.value/(total||1)*100)}%</span></div>))}</div>);
+function ChartLegend({segs,total,onPick}){
+  return(<div className="min-w-0 flex-1 space-y-1">{segs.filter(s=>s.value>0).map((s,i)=>(
+    <button key={i} onClick={()=>onPick&&s.key&&onPick(s.key)} className={`flex w-full items-center gap-2 text-[12px] ${onPick?"cursor-pointer rounded px-1 py-0.5 hover:bg-slate-50":""}`}><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{background:s.color}}/><span className="min-w-0 flex-1 truncate text-left text-slate-600">{s.label}</span><span className="font-mono text-slate-600">{s.value}</span><span className="w-9 text-right font-mono text-[11px] text-slate-400">{Math.round(s.value/(total||1)*100)}%</span></button>))}</div>);
 }
-function DashCard({title,on,children}){ if(!on)return null; return(<div className="rounded-xl border border-slate-200 bg-white p-4"><p className="mb-3 text-[13px] font-semibold text-slate-700">{title}</p>{children}</div>);}
-function Dashboard({rows,cems,commune}){
+function DashCard({title,on,children,hint}){ if(!on)return null; return(<div className="rounded-xl border border-slate-200 bg-white p-4"><div className="mb-3 flex items-baseline justify-between gap-2"><p className="text-[13px] font-semibold text-slate-700">{title}</p>{hint&&<span className="shrink-0 text-[10.5px] text-slate-400">{hint}</span>}</div>{children}</div>);}
+function Dashboard({rows,cems,commune,onDrill}){
   const data=Array.isArray(rows)?rows:[];
   const live=data.length>0;
   const by=(k,v)=>data.filter(r=>r[k]===v).length;
   const tot=data.length;
-  const libres=by("statut","libre");
-  const echues=by("statut","echue");
-  const renouv=by("statut","renouvellement");
-  const repr=by("statut","reprise");
+  const libres=by("statut","libre");const echues=by("statut","echue");const renouv=by("statut","renouvellement");const repr=by("statut","reprise");
   const occ=data.filter(r=>["occupe","echue","renouvellement","reprise"].includes(r.statut)).length;
+  const drill=(p)=>onDrill&&onDrill({cim:"Tous",...p});
   const kpis=[
     {l:"Concessions",v:tot,s:"au total en base",c:"#0028F0"},
     {l:"Taux d'occupation",v:tot?Math.round(occ/tot*100)+"%":"—",s:`${occ}/${tot} emplacements`,c:"#00234B"},
-    {l:"Emplacements libres",v:libres,s:"à l'octroi",c:"#2E971F"},
-    {l:"Concessions échues",v:echues,s:"relance ayant droit",c:"#C0392B"},
-    {l:"Renouvellements",v:renouv,s:"à instruire",c:"#E08E33"},
-    {l:"En reprise",v:repr,s:"procédure en cours",c:"#7A271A"},
+    {l:"Emplacements libres",v:libres,s:"à l'octroi",c:"#2E971F",d:{statut:"libre"}},
+    {l:"Concessions échues",v:echues,s:"relance ayant droit",c:"#C0392B",d:{statut:"echue"}},
+    {l:"Renouvellements",v:renouv,s:"à instruire",c:"#E08E33",d:{statut:"renouvellement"}},
+    {l:"En reprise",v:repr,s:"procédure en cours",c:"#7A271A",d:{statut:"reprise"}},
   ];
-  const natSegs=Object.entries(NATURES).map(([k,v])=>({label:v.label,color:v.color,value:by("nature",k)})).filter(s=>s.value>0).sort((a,b)=>b.value-a.value);
-  const statSegs=Object.entries(STATUTS).map(([k,v])=>({label:v.label,color:v.ring,value:by("statut",k)})).filter(s=>s.value>0).sort((a,b)=>b.value-a.value);
-  const cemList=(Array.isArray(cems)?cems:[]).map(c=>({label:c.nom,value:data.filter(r=>r.cimetiere===c.nom).length})).filter(x=>x.value>0).sort((a,b)=>b.value-a.value);
+  const natSegs=Object.entries(NATURES).map(([k,v])=>({key:k,label:v.label,color:v.color,value:by("nature",k)})).filter(s=>s.value>0).sort((a,b)=>b.value-a.value);
+  const statSegs=Object.entries(STATUTS).map(([k,v])=>({key:k,label:v.label,color:v.ring,value:by("statut",k)})).filter(s=>s.value>0).sort((a,b)=>b.value-a.value);
+  const cemList=(Array.isArray(cems)?cems:[]).map(c=>({key:c.nom,label:c.nom,value:data.filter(r=>r.cimetiere===c.nom).length})).filter(x=>x.value>0).sort((a,b)=>b.value-a.value);
   const cemMax=Math.max(1,...cemList.map(x=>x.value));
   const yearOf=r=>{const m=String(r.expiration||"").match(/\d{4}/);return m?+m[0]:null;};
   const Y0=2026; const ech={}; data.forEach(r=>{const y=yearOf(r);if(y!=null&&y>=Y0&&y<=Y0+6)ech[y]=(ech[y]||0)+1;});
@@ -880,16 +891,17 @@ function Dashboard({rows,cems,commune}){
   const [wid,setWid]=useState(()=>{try{const s=JSON.parse(localStorage.getItem("cim-dash-widgets"));return s&&typeof s==="object"?{...DEF,...s}:DEF;}catch(e){return DEF;}});
   const toggle=k=>setWid(w=>{const n={...w,[k]:!w[k]};try{localStorage.setItem("cim-dash-widgets",JSON.stringify(n));}catch(e){}return n;});
   const WIDGETS=[["nature","Par nature"],["statut","Par statut"],["cimetiere","Par cimetière"],["echeances","Échéances"]];
+  const clickHint=live?"Cliquez pour filtrer":null;
   return(<div className="h-full overflow-y-auto bg-[#F7F5F3] p-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><h2 className="text-[15px] font-semibold text-slate-800">Tableau de bord — {commune||"—"}</h2><p className="text-[12px] text-slate-500">{live?"Synthèse en temps réel sur la base de données":"Base non chargée"}</p></div>
+      <div><h2 className="text-[15px] font-semibold text-slate-800">Tableau de bord — {commune||"—"}</h2><p className="text-[12px] text-slate-500">{live?"Synthèse en temps réel · cliquez un indicateur, un segment ou une barre pour ouvrir la liste filtrée":"Base non chargée"}</p></div>
       <div className="flex flex-wrap items-center gap-1.5">{WIDGETS.map(([k,lab])=>(<button key={k} onClick={()=>toggle(k)} className={`flex items-center gap-1 rounded-full border px-3 py-1 text-[11.5px] font-medium transition ${wid[k]?"border-[#0028F0] bg-[#0028F0]/5 text-[#0028F0]":"border-slate-200 bg-white text-slate-400"}`}>{wid[k]?<Eye size={12}/>:<EyeOff size={12}/>}{lab}</button>))}</div>
     </div>
-    <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">{kpis.map(k=>(<div key={k.l} className="rounded-xl border border-slate-200 bg-white p-4"><div className="text-[26px] font-semibold leading-none" style={{color:k.c}}>{k.v}</div><div className="mt-1.5 text-[12px] font-medium text-slate-700">{k.l}</div><div className="text-[11px] text-slate-400">{k.s}</div></div>))}</div>
+    <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">{kpis.map(k=>(<button key={k.l} disabled={!k.d} onClick={()=>k.d&&drill(k.d)} className={`rounded-xl border border-slate-200 bg-white p-4 text-left ${k.d?"cursor-pointer transition hover:border-[#0028F0] hover:shadow-sm":"cursor-default"}`}><div className="text-[26px] font-semibold leading-none" style={{color:k.c}}>{k.v}</div><div className="mt-1.5 text-[12px] font-medium text-slate-700">{k.l}</div><div className="text-[11px] text-slate-400">{k.s}</div></button>))}</div>
     <div className="mt-4 grid gap-3 lg:grid-cols-2">
-      <DashCard title="Répartition par nature" on={wid.nature}><div className="flex items-center gap-4">{natSegs.length?<><Donut segs={natSegs}/><ChartLegend segs={natSegs} total={tot}/></>:<p className="text-[12px] text-slate-400">Aucune donnée</p>}</div></DashCard>
-      <DashCard title="Répartition par statut" on={wid.statut}><div className="flex items-center gap-4">{statSegs.length?<><Donut segs={statSegs}/><ChartLegend segs={statSegs} total={tot}/></>:<p className="text-[12px] text-slate-400">Aucune donnée</p>}</div></DashCard>
-      <DashCard title="Concessions par cimetière" on={wid.cimetiere}><div className="space-y-2">{cemList.length?cemList.map(x=>(<div key={x.label} className="flex items-center gap-2"><span className="w-32 shrink-0 truncate text-[12px] text-slate-600">{x.label}</span><div className="h-3 flex-1 rounded bg-slate-100"><div className="h-3 rounded" style={{width:`${x.value/cemMax*100}%`,background:"#0028F0"}}/></div><span className="w-8 text-right font-mono text-[12px] text-slate-500">{x.value}</span></div>)):<p className="text-[12px] text-slate-400">Aucune donnée</p>}</div></DashCard>
+      <DashCard title="Répartition par nature" on={wid.nature} hint={clickHint}><div className="flex items-center gap-4">{natSegs.length?<><Donut segs={natSegs} onPick={k=>drill({nature:k})}/><ChartLegend segs={natSegs} total={tot} onPick={k=>drill({nature:k})}/></>:<p className="text-[12px] text-slate-400">Aucune donnée</p>}</div></DashCard>
+      <DashCard title="Répartition par statut" on={wid.statut} hint={clickHint}><div className="flex items-center gap-4">{statSegs.length?<><Donut segs={statSegs} onPick={k=>drill({statut:k})}/><ChartLegend segs={statSegs} total={tot} onPick={k=>drill({statut:k})}/></>:<p className="text-[12px] text-slate-400">Aucune donnée</p>}</div></DashCard>
+      <DashCard title="Concessions par cimetière" on={wid.cimetiere} hint={clickHint}><div className="space-y-1.5">{cemList.length?cemList.map(x=>(<button key={x.label} onClick={()=>onDrill&&onDrill({cim:x.key})} className="flex w-full items-center gap-2 rounded px-1 py-0.5 hover:bg-slate-50"><span className="w-32 shrink-0 truncate text-left text-[12px] text-slate-600">{x.label}</span><div className="h-3 flex-1 rounded bg-slate-100"><div className="h-3 rounded" style={{width:`${x.value/cemMax*100}%`,background:"#0028F0"}}/></div><span className="w-8 text-right font-mono text-[12px] text-slate-500">{x.value}</span></button>)):<p className="text-[12px] text-slate-400">Aucune donnée</p>}</div></DashCard>
       <DashCard title="Échéances des concessions" on={wid.echeances}><div className="flex items-end gap-2 pt-2" style={{height:150}}>{echList.map(x=>(<div key={x.label} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1"><span className="font-mono text-[11px] text-slate-500">{x.value}</span><div className="w-full rounded-t" style={{height:`${Math.max(x.value/echMax*100,1)}%`,minHeight:2,background:x.label==="2026"?"#C0392B":"#00234B"}}/><span className="text-[10px] text-slate-400">{x.label}</span></div>))}</div></DashCard>
     </div>
     {!live&&<div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[12.5px] text-amber-800">La base n'est pas encore chargée dans l'application. Lancez l'amorçage puis rechargez pour voir les chiffres réels.</div>}
@@ -3139,6 +3151,7 @@ export default function App(){
   const [planView,setPlanView]=useState("osm");
   const [showPrint,setShowPrint]=useState(false);
   const [geoLayers,setGeoLayers]=useState({});
+  const [concInit,setConcInit]=useState(null);
   const cemObj=cem==="all"?{id:"all",nom:"Gerpinnes (tous)",commune:"Gerpinnes",coord:[50.3377,4.5157]}:(cems.find(c=>c.id===cem)||cems[0]);
   const selCimDemo=cem==="all"?"Tous":cemObj.nom;
   useEffect(()=>{
@@ -3229,7 +3242,7 @@ export default function App(){
               </div>
             </div>
           </div>}
-          {mod==="concessions"&&<Concessions onOpen={setOpenRef} search={search} extra={extra} onCreate={createConcession} defaultCim={selCimDemo} onPlan={goToPlan} dbRows={dbConcessions}/>}
+          {mod==="concessions"&&<Concessions onOpen={setOpenRef} search={search} extra={extra} onCreate={createConcession} defaultCim={selCimDemo} onPlan={goToPlan} dbRows={dbConcessions} initial={concInit}/>}
           {mod==="deces"&&<DecesModule onAddEvent={ev=>{setCalEvents(s=>[...s,ev]);}} events={calEvents} onAddInvoice={inv=>setInvoices(s=>[inv,...s])}/>}
           {mod==="marbriers"&&<MarbrierForm/>}
           {mod==="documents"&&<Documents records={{...RECORDS,...extra}}/>}
@@ -3247,7 +3260,7 @@ export default function App(){
           {mod==="interventions"&&<Interventions interventions={interventions} records={{...RECORDS,...extra}} onAdd={addIntervention} onStatut={setIvStatut}/>}
           {mod==="openmap"&&<OpenMapPublic cems={cems} cemObj={cemObj} onQR={setFcSrc}/>}
           {mod==="params"&&<Parametres commune={commune} setCommune={setCommune} ins={ins} setIns={setIns} users={users} setUsers={setUsers} enabled={enabled} setEnabled={setEnabled} allModules={MODULES} mfa={mfa} setMfa={setMfa}/>}
-          {mod==="dashboard"&&<Dashboard rows={dbConcessions} cems={cems} commune={commune}/>}
+          {mod==="dashboard"&&<Dashboard rows={dbConcessions} cems={cems} commune={commune} onDrill={(p)=>{setConcInit(p);setOpenRef(null);setMod("concessions");}}/>}
         </>)}
       </main>
     </div>
