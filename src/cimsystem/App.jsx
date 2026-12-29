@@ -829,26 +829,66 @@ function Configuration(){
 }
 
 /* ---------- TABLEAU DE BORD ---------- */
-function Dashboard(){
-  const plots=PLOTS;const tot=plots.length;
-  const occ=plots.filter(p=>["occupe","echue","renouvellement","reprise"].includes(p.statut)).length;
-  const libres=plots.filter(p=>p.statut==="libre").length;
-  const echues=plots.filter(p=>p.statut==="echue").length;const renouv=plots.filter(p=>p.statut==="renouvellement").length;const repr=plots.filter(p=>p.statut==="reprise").length;
-  const kpis=[{l:"Taux d'occupation",v:Math.round(occ/tot*100)+"%",s:`${occ}/${tot} emplacements`,c:"#334155"},{l:"Emplacements libres",v:libres,s:"à l'octroi",c:"#2E971F"},{l:"Concessions échues",v:echues,s:"relance ayant droit",c:"#C0392B"},{l:"En reprise",v:repr,s:"procédure en cours",c:"#7A271A"}];
-  const pn=Object.entries(NATURES).map(([k,v])=>({...v,n:plots.filter(p=>p.nature===k).length})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);const mx=Math.max(...pn.map(x=>x.n));
-  return(<div className="h-full overflow-y-auto bg-slate-50 p-6">
-    <h2 className="text-[15px] font-semibold text-slate-800">Tableau de bord — Belgrade</h2><p className="text-[12px] text-slate-500">Namur · synthèse en temps réel</p>
-    <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">{kpis.map(k=>(<div key={k.l} className="rounded-xl border border-slate-200 bg-white p-4"><div className="text-[28px] font-semibold" style={{color:k.c}}>{k.v}</div><div className="mt-1 text-[12.5px] font-medium text-slate-700">{k.l}</div><div className="text-[11px] text-slate-400">{k.s}</div></div>))}</div>
+function Donut({segs,size=148,thick=26}){
+  const r=(size-thick)/2, cx=size/2, cy=size/2, C=2*Math.PI*r;
+  const total=segs.reduce((a,s)=>a+s.value,0)||1;
+  let acc=0;
+  return(<svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="shrink-0">
+    <circle r={r} cx={cx} cy={cy} fill="none" stroke="#EEF1F4" strokeWidth={thick}/>
+    {segs.filter(s=>s.value>0).map((s,i)=>{const len=s.value/total*C;const el=(<circle key={i} r={r} cx={cx} cy={cy} fill="none" stroke={s.color} strokeWidth={thick} strokeDasharray={`${len} ${C-len}`} strokeDashoffset={-acc} transform={`rotate(-90 ${cx} ${cy})`}/>);acc+=len;return el;})}
+    <text x={cx} y={cy-1} textAnchor="middle" className="fill-slate-800" style={{fontSize:22,fontWeight:700}}>{total}</text>
+    <text x={cx} y={cy+15} textAnchor="middle" className="fill-slate-400" style={{fontSize:10}}>total</text>
+  </svg>);
+}
+function ChartLegend({segs,total}){
+  return(<div className="min-w-0 flex-1 space-y-1.5">{segs.filter(s=>s.value>0).map((s,i)=>(
+    <div key={i} className="flex items-center gap-2 text-[12px]"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{background:s.color}}/><span className="min-w-0 flex-1 truncate text-slate-600">{s.label}</span><span className="font-mono text-slate-600">{s.value}</span><span className="w-9 text-right font-mono text-[11px] text-slate-400">{Math.round(s.value/(total||1)*100)}%</span></div>))}</div>);
+}
+function DashCard({title,on,children}){ if(!on)return null; return(<div className="rounded-xl border border-slate-200 bg-white p-4"><p className="mb-3 text-[13px] font-semibold text-slate-700">{title}</p>{children}</div>);}
+function Dashboard({rows,cems,commune}){
+  const data=Array.isArray(rows)?rows:[];
+  const live=data.length>0;
+  const by=(k,v)=>data.filter(r=>r[k]===v).length;
+  const tot=data.length;
+  const libres=by("statut","libre");
+  const echues=by("statut","echue");
+  const renouv=by("statut","renouvellement");
+  const repr=by("statut","reprise");
+  const occ=data.filter(r=>["occupe","echue","renouvellement","reprise"].includes(r.statut)).length;
+  const kpis=[
+    {l:"Concessions",v:tot,s:"au total en base",c:"#0028F0"},
+    {l:"Taux d'occupation",v:tot?Math.round(occ/tot*100)+"%":"—",s:`${occ}/${tot} emplacements`,c:"#00234B"},
+    {l:"Emplacements libres",v:libres,s:"à l'octroi",c:"#2E971F"},
+    {l:"Concessions échues",v:echues,s:"relance ayant droit",c:"#C0392B"},
+    {l:"Renouvellements",v:renouv,s:"à instruire",c:"#E08E33"},
+    {l:"En reprise",v:repr,s:"procédure en cours",c:"#7A271A"},
+  ];
+  const natSegs=Object.entries(NATURES).map(([k,v])=>({label:v.label,color:v.color,value:by("nature",k)})).filter(s=>s.value>0).sort((a,b)=>b.value-a.value);
+  const statSegs=Object.entries(STATUTS).map(([k,v])=>({label:v.label,color:v.ring,value:by("statut",k)})).filter(s=>s.value>0).sort((a,b)=>b.value-a.value);
+  const cemList=(Array.isArray(cems)?cems:[]).map(c=>({label:c.nom,value:data.filter(r=>r.cimetiere===c.nom).length})).filter(x=>x.value>0).sort((a,b)=>b.value-a.value);
+  const cemMax=Math.max(1,...cemList.map(x=>x.value));
+  const yearOf=r=>{const m=String(r.expiration||"").match(/\d{4}/);return m?+m[0]:null;};
+  const Y0=2026; const ech={}; data.forEach(r=>{const y=yearOf(r);if(y!=null&&y>=Y0&&y<=Y0+6)ech[y]=(ech[y]||0)+1;});
+  const echList=[];for(let y=Y0;y<=Y0+6;y++)echList.push({label:String(y),value:ech[y]||0});
+  const echMax=Math.max(1,...echList.map(x=>x.value));
+  const DEF={nature:true,statut:true,cimetiere:true,echeances:true};
+  const [wid,setWid]=useState(()=>{try{const s=JSON.parse(localStorage.getItem("cim-dash-widgets"));return s&&typeof s==="object"?{...DEF,...s}:DEF;}catch(e){return DEF;}});
+  const toggle=k=>setWid(w=>{const n={...w,[k]:!w[k]};try{localStorage.setItem("cim-dash-widgets",JSON.stringify(n));}catch(e){}return n;});
+  const WIDGETS=[["nature","Par nature"],["statut","Par statut"],["cimetiere","Par cimetière"],["echeances","Échéances"]];
+  return(<div className="h-full overflow-y-auto bg-[#F7F5F3] p-6">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div><h2 className="text-[15px] font-semibold text-slate-800">Tableau de bord — {commune||"—"}</h2><p className="text-[12px] text-slate-500">{live?"Synthèse en temps réel sur la base de données":"Base non chargée"}</p></div>
+      <div className="flex flex-wrap items-center gap-1.5">{WIDGETS.map(([k,lab])=>(<button key={k} onClick={()=>toggle(k)} className={`flex items-center gap-1 rounded-full border px-3 py-1 text-[11.5px] font-medium transition ${wid[k]?"border-[#0028F0] bg-[#0028F0]/5 text-[#0028F0]":"border-slate-200 bg-white text-slate-400"}`}>{wid[k]?<Eye size={12}/>:<EyeOff size={12}/>}{lab}</button>))}</div>
+    </div>
+    <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">{kpis.map(k=>(<div key={k.l} className="rounded-xl border border-slate-200 bg-white p-4"><div className="text-[26px] font-semibold leading-none" style={{color:k.c}}>{k.v}</div><div className="mt-1.5 text-[12px] font-medium text-slate-700">{k.l}</div><div className="text-[11px] text-slate-400">{k.s}</div></div>))}</div>
     <div className="mt-4 grid gap-3 lg:grid-cols-2">
-      <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="mb-3 text-[13px] font-semibold text-slate-700">Répartition par nature</p>
-        <div className="space-y-2">{pn.map(x=>(<div key={x.label} className="flex items-center gap-2"><span className="w-36 shrink-0 text-[12px] text-slate-600">{x.label}</span><div className="h-3 flex-1 rounded bg-slate-100"><div className="h-3 rounded" style={{width:`${x.n/mx*100}%`,background:x.color}}/></div><span className="w-7 text-right font-mono text-[12px] text-slate-500">{x.n}</span></div>))}</div></div>
-      <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="mb-3 text-[13px] font-semibold text-slate-700">Échéances réglementaires</p>
-        <div className="space-y-2.5 text-[12.5px]">
-          <E c="#C0392B" t={`${echues} concessions échues`} s="Relance ayant droit puis reprise"/>
-          <E c="#E08E33" t={`${renouv} renouvellements à instruire`} s="Décision collège attendue"/>
-          <E c="#7A271A" t={`${repr} procédures de reprise`} s="Affichage en cours"/>
-          <E c="#8E7CC3" t="Registre renforcé 2026" s="Conformité avant le 01/11/2026"/>
-        </div></div></div></div>);
+      <DashCard title="Répartition par nature" on={wid.nature}><div className="flex items-center gap-4">{natSegs.length?<><Donut segs={natSegs}/><ChartLegend segs={natSegs} total={tot}/></>:<p className="text-[12px] text-slate-400">Aucune donnée</p>}</div></DashCard>
+      <DashCard title="Répartition par statut" on={wid.statut}><div className="flex items-center gap-4">{statSegs.length?<><Donut segs={statSegs}/><ChartLegend segs={statSegs} total={tot}/></>:<p className="text-[12px] text-slate-400">Aucune donnée</p>}</div></DashCard>
+      <DashCard title="Concessions par cimetière" on={wid.cimetiere}><div className="space-y-2">{cemList.length?cemList.map(x=>(<div key={x.label} className="flex items-center gap-2"><span className="w-32 shrink-0 truncate text-[12px] text-slate-600">{x.label}</span><div className="h-3 flex-1 rounded bg-slate-100"><div className="h-3 rounded" style={{width:`${x.value/cemMax*100}%`,background:"#0028F0"}}/></div><span className="w-8 text-right font-mono text-[12px] text-slate-500">{x.value}</span></div>)):<p className="text-[12px] text-slate-400">Aucune donnée</p>}</div></DashCard>
+      <DashCard title="Échéances des concessions" on={wid.echeances}><div className="flex items-end gap-2 pt-2" style={{height:150}}>{echList.map(x=>(<div key={x.label} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1"><span className="font-mono text-[11px] text-slate-500">{x.value}</span><div className="w-full rounded-t" style={{height:`${Math.max(x.value/echMax*100,1)}%`,minHeight:2,background:x.label==="2026"?"#C0392B":"#00234B"}}/><span className="text-[10px] text-slate-400">{x.label}</span></div>))}</div></DashCard>
+    </div>
+    {!live&&<div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[12.5px] text-amber-800">La base n'est pas encore chargée dans l'application. Lancez l'amorçage puis rechargez pour voir les chiffres réels.</div>}
+  </div>);
 }
 const E=({c,t,s})=>(<div className="flex items-start gap-2.5"><span className="mt-1 h-2 w-2 shrink-0 rounded-full" style={{background:c}}/><div><div className="font-medium text-slate-700">{t}</div><div className="text-[11px] text-slate-400">{s}</div></div></div>);
 
@@ -3079,7 +3119,7 @@ export default function App(){
           {mod==="interventions"&&<Interventions interventions={interventions} records={{...RECORDS,...extra}} onAdd={addIntervention} onStatut={setIvStatut}/>}
           {mod==="openmap"&&<OpenMapPublic cems={cems} cemObj={cemObj} onQR={setFcSrc}/>}
           {mod==="params"&&<Parametres commune={commune} setCommune={setCommune} ins={ins} setIns={setIns} users={users} setUsers={setUsers} enabled={enabled} setEnabled={setEnabled} allModules={MODULES} mfa={mfa} setMfa={setMfa}/>}
-          {mod==="dashboard"&&<Dashboard/>}
+          {mod==="dashboard"&&<Dashboard rows={dbConcessions} cems={cems} commune={commune}/>}
         </>)}
       </main>
     </div>
